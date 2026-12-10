@@ -1,0 +1,67 @@
+import { Mascot } from "@/components/mascot/mascot";
+import { CurtainGate } from "@/components/ui/curtain-gate";
+import { GridLines } from "@/components/ui/grid-lines";
+import { ArrowIcon } from "@/components/ui/icons";
+import { SIGNATURE } from "@/content/about";
+import { EMAIL, INSTAGRAM_URL, NEW_TAB } from "@/content/site";
+
+const LINK = "link-underline font-mono text-label uppercase";
+
+// Spec §5.10: cortina con position sticky. Queda abajo de todo, detrás del <main> (z-10),
+// y aparece cuando el CTA termina de subir.
+export function Footer() {
+  return (
+    <footer
+      data-theme="black"
+      // js-curtain: opacidad 0 hasta que el main lo destapa (ver CurtainGate).
+      className="js-curtain sticky bottom-0 overflow-hidden bg-surface text-ink opacity-0"
+    >
+      <CurtainGate />
+      <GridLines />
+      <div className="relative shell grid-page gap-y-10 pt-20 md:pt-28">
+        <Mascot
+          variant="mono"
+          className="col-span-2 aspect-square w-20 md:col-span-2 md:w-28"
+        />
+        <ul className="col-span-2 flex flex-col items-start gap-3 md:col-span-3 lg:col-span-4 lg:col-start-7">
+          <li>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={LINK}
+            >
+              Instagram ↗<span className="sr-only"> {NEW_TAB}</span>
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${EMAIL}`} className={LINK}>
+              {EMAIL}
+            </a>
+          </li>
+        </ul>
+        <a
+          href="#main" // ver el logo del header
+          className={`${LINK} col-span-full justify-self-start md:col-span-3 md:justify-self-end lg:col-span-2`}
+        >
+          Volver arriba
+          <ArrowIcon className="ml-2 inline size-3 -translate-y-px -rotate-90" />
+        </a>
+        <div className="col-span-full flex flex-col gap-2 font-mono text-label uppercase md:flex-row md:justify-between">
+          {/* shortcut: el año queda fijo en el build; se actualiza con el próximo deploy. */}
+          <span>© {new Date().getFullYear()}</span>
+          <span>{SIGNATURE}</span>
+        </div>
+      </div>
+      {/* Wordmark gigante cortado por el borde de abajo. */}
+      <div
+        aria-hidden="true"
+        className="@container pointer-events-none relative mt-12"
+      >
+        <p className="shell h-[min(0.62em,calc(100svh-24rem))] font-display text-[calc((100cqi-2*var(--margin))/1.71)] leading-[0.8] uppercase">
+          Tato
+        </p>
+      </div>
+    </footer>
+  );
+}

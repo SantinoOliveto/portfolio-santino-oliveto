@@ -1,0 +1,10 @@
+.next
+out
+node_modules
+package-lock.json
+docs
+public
+
+# Generados por scripts/extract-mascot.mjs
+src/components/mascot/mascot-base.ts
+src/components/mascot/mascot-eyes.ts

@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+/* Tokens de docs/spec.md (§2 paleta, §3 tipografía, §6 easing). Breakpoints: los default de Tailwind ya coinciden con §4. */
+@theme {
+  --color-tato-orange: #ff5a1f;
+  --color-tato-black: #0a0a0a;
+  --color-tato-cream: #f2ede4;
+  --color-tato-graphite: #1a1816;
+  --color-tato-ash: #8c857c;
+  --color-grid-line: rgb(10 10 10 / 0.12); /* sobre naranja */
+  --color-grid-line-dark: rgb(242 237 228 / 0.08); /* sobre negro */
+
+  --text-display-xxl: clamp(4.5rem, 15vw, 18rem);
+  --text-display-xxl--line-height: 0.85;
+  --text-display-xxl--letter-spacing: -0.02em;
+  --text-display-xl: clamp(3.5rem, 10vw, 11rem);
+  --text-display-xl--line-height: 0.88;
+  --text-display-xl--letter-spacing: -0.015em;
+  --text-display-l: clamp(2.5rem, 6vw, 6rem);
+  --text-display-l--line-height: 0.9;
+  --text-display-l--letter-spacing: -0.01em;
+  --text-heading: clamp(1.5rem, 2.4vw, 2.25rem);
+  --text-heading--line-height: 1.1;
+  --text-heading--letter-spacing: -0.01em;
+  --text-heading--font-weight: 600;
+  --text-body-l: clamp(1.125rem, 1.4vw, 1.375rem);
+  --text-body-l--line-height: 1.45;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.08em;
+  --text-label--font-weight: 500;
+  --text-button: 0.875rem;
+  --text-button--line-height: 1;
+  --text-button--letter-spacing: 0.04em;
+  --text-button--font-weight: 600;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+/* inline: las variables las inyecta next/font en <html> */
+@theme inline {
+  --font-display: var(--font-anton), Impact, sans-serif;
+  --font-sans: var(--font-switzer), system-ui, sans-serif;
+  --font-mono: var(--font-roboto-mono), ui-monospace, monospace;
+
+  /* Colores semánticos: cambian según el data-theme más cercano. */
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-rule: var(--rule);
+}
+
+/* Spec §4: márgenes, gutter y columnas por breakpoint. */
+:root {
+  --margin: 16px;
+  --gutter: 12px;
+  --cols: 4;
+  --header-h: 64px;
+}
+@media (width >= 768px) {
+  :root {
+    --margin: 32px;
+    --gutter: 16px;
+    --cols: 8;
+    --header-h: 80px;
+  }
+}
+@media (width >= 1024px) {
+  :root {
+    --margin: 40px;
+    --gutter: 20px;
+    --cols: 12;
+  }
+}
+@media (width >= 1280px) {
+  :root {
+    --margin: 48px;
+    --gutter: 24px;
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: calc(1680px + 2 * var(--margin));
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+@utility grid-page {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+/* Celdas pegadas que caen sobre las líneas de GridLines (una línea por inicio de columna): cada celda
+   ocupa columna + gutter y la última solo la columna. Abarca 4 columnas de página en mobile y 6 desde md. */
+@utility grid-cells {
+  --cell: calc((100% - 3 * var(--gutter)) / 4);
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--cell) + var(--gutter))) var(
+      --cell
+    );
+  @media (width >= 48rem) {
+    --cell: calc((100% - 5 * var(--gutter)) / 6);
+    grid-template-columns: repeat(5, calc(var(--cell) + var(--gutter))) var(
+        --cell
+      );
+  }
+}
+
+/* Titular del hero borde a borde (docs/decisiones.md): la línea más larga llena el contenedor.
+   7.48em = "TU EMPRENDIMIENTO," y 6.44em = "EMPRENDIMIENTO," en Anton con tracking -0.02em. Necesita un ancestro @container. */
+@utility text-hero {
+  font-size: calc(100cqi / 6.44 * 0.99);
+  line-height: 0.9; /* 0.85 del spec hace chocar la tilde de PÁGINA con la línea de arriba */
+  letter-spacing: -0.02em;
+  @media (width >= 768px) {
+    font-size: calc(100cqi / 7.48 * 0.99);
+  }
+}
+
+/* Spec §6: subrayado scaleX desde la izquierda. */
+@utility link-underline {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s var(--ease-out-expo);
+  }
+  &:hover::after,
+  a:is(:hover, :focus-visible) &::after {
+    transform: scaleX(1);
+  }
+}
+
+@layer base {
+  :root,
+  [data-theme="black"] {
+    --surface: var(--color-tato-black);
+    --ink: var(--color-tato-cream);
+    --accent: var(--color-tato-orange);
+    --rule: var(--color-grid-line-dark);
+  }
+  [data-theme="orange"] {
+    --surface: var(--color-tato-orange);
+    --ink: var(--color-tato-black);
+    --accent: var(--color-tato-black);
+    --rule: var(--color-grid-line);
+  }
+
+  body {
+    background: var(--color-tato-black);
+    color: var(--color-tato-cream);
+  }
+
+  /* Con el cursor custom activo (solo mouse) se esconde el del sistema. */
+  .has-cursor,
+  .has-cursor * {
+    cursor: none !important;
+  }
+
+  /* Spec §7: 2 px, offset 4, negro sobre naranja y naranja sobre negro. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  /* Oculto hasta que GSAP lo anima; sin JS lo muestra el <noscript> del layout. */
+  .js-reveal {
+    visibility: hidden;
+  }
+  /* Con loader, el titular (el LCP) se pinta desde el primer frame tapado por el loader, así el LCP
+     no espera a que termine (spec §9: "el loader lo tapa, no lo reemplaza"). La entrada arranca igual al salir. */
+  html:not([data-intro="skip"]) .js-hero-title {
+    visibility: visible;
+  }
+
+  [data-intro="skip"] .js-loader {
+    display: none;
+  }
+
+  /* Las máscaras de SplitText recortan tildes y comas con line-height < 1: se agranda el recorte sin mover el layout. */
+  .line-mask {
+    padding-block: 0.12em;
+    margin-block: -0.12em;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--surface);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
