@@ -6,7 +6,7 @@ export const PROPOSAL = {
     "Tu negocio ya tiene clientela y un Instagram que manejás vos. Lo que le falta es una página a la altura. La diseño y la programo a medida, con animaciones de estudio grande y un precio que un emprendimiento puede pagar.",
   pillars: [
     {
-      name: "Deluxe",
+      name: "Calidad",
       text: "Diseño y animaciones de estudio grande y a medida, hechos para tu marca.",
     },
     {
@@ -47,7 +47,7 @@ export const PROCESS = {
   title: "Así trabajamos",
   steps: [
     {
-      name: "Charlamos",
+      name: "Hablamos",
       text: "Me contás qué hace tu negocio y qué necesitás.",
     },
     {
@@ -59,7 +59,7 @@ export const PROCESS = {
       text: "Armo la página en el plazo que acordamos.",
     },
     {
-      name: "Online",
+      name: "Producción",
       text: "La publico, te paso los accesos y queda andando.",
     },
   ],

@@ -1,5 +1,5 @@
 // Sobre mí (spec §5.8). Copy pasado por Humanizer.
-export const ABOUT_TITLE = "El de atrás del muñeco";
+export const ABOUT_TITLE = "¿Quién soy?";
 
 export const ABOUT_BIO =
   "Me llamo Santino, soy técnico en Programación de Computadoras (UNLZ) con un enfoque principal al Desarrollo Frontend y futuro aspirante a Diseñador Gráfico. Hago páginas web y softwares a medida para negocios.";
