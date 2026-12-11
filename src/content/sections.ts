@@ -56,7 +56,7 @@ export const PROCESS = {
     },
     {
       name: "Desarrollo",
-      text: "Armo la página en el plazo determinado en base a lo acordado.",
+      text: "Armo la página en el plazo que acordamos.",
     },
     {
       name: "Online",

@@ -20,7 +20,7 @@ export function Contact() {
         <SectionLabel bracket>{CONTACT.label}</SectionLabel>
         <h2
           id="contacto-title"
-          className="js-title mt-6 font-display text-[clamp(4.5rem,22vw,26rem)] leading-[0.85] tracking-[-0.02em] uppercase"
+          className="js-title mt-6 font-display text-[calc((100vw-2*var(--margin))/3.85)] leading-[0.85] tracking-[-0.02em] uppercase md:text-[clamp(4.5rem,22vw,26rem)]"
         >
           {CONTACT.title}
         </h2>

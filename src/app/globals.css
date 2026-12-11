@@ -208,6 +208,10 @@
     outline: 2px solid var(--accent);
     outline-offset: 4px;
   }
+  /* Secciones que reciben el foco al navegar (menú mobile): sin anillo alrededor de toda la sección. */
+  section[tabindex="-1"]:focus {
+    outline: none;
+  }
 
   /* Oculto hasta que GSAP lo anima; sin JS lo muestra el <noscript> del layout. */
   .js-reveal {

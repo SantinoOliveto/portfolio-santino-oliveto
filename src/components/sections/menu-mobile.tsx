@@ -120,7 +120,11 @@ export function MenuMobile({ open, onClose, active }: Props) {
     onClose();
     requestAnimationFrame(() => {
       const el = document.getElementById(id);
-      if (el) goTo(el);
+      if (!el) return;
+      goTo(el);
+      // El foco sigue al destino (auditoría #9): el lector de pantalla y el Tab arrancan en la sección.
+      el.tabIndex = -1;
+      el.focus({ preventScroll: true });
     });
   };
 

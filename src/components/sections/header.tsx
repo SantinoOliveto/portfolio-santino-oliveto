@@ -124,7 +124,8 @@ export function Header() {
           <a
             href="#main"
             aria-label="Tato, inicio"
-            className="mr-auto flex items-center gap-3 justify-self-start md:col-span-2 lg:col-span-3"
+            // min-h/min-w: 44 px de área táctil con la mascota de 40 (auditoría #27).
+            className="mr-auto flex min-h-11 min-w-11 items-center justify-center gap-3 justify-self-start md:col-span-2 lg:col-span-3"
           >
             <Mascot variant="auto" className="size-10" />
             <span

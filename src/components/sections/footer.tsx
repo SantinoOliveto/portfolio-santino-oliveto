@@ -5,16 +5,19 @@ import { ArrowIcon } from "@/components/ui/icons";
 import { SIGNATURE } from "@/content/about";
 import { EMAIL } from "@/content/site";
 
-const LINK = "link-underline font-mono text-label uppercase";
+// before: área táctil de 44 px de alto sin mover el texto ni el subrayado (spec, auditoría #27).
+const LINK =
+  "link-underline font-mono text-label uppercase before:absolute before:-inset-x-1 before:-inset-y-3.5";
 
 // Spec §5.10: cortina con position sticky. Queda abajo de todo, detrás del <main> (z-10),
-// y aparece cuando el CTA termina de subir.
+// y aparece cuando el CTA termina de subir. Ocupa la pantalla entera (auditoría, pregunta 9): si no,
+// al final quedaba una franja del CTA arriba.
 export function Footer() {
   return (
     <footer
       data-theme="black"
       // js-curtain: opacidad 0 hasta que el main lo destapa (ver CurtainGate).
-      className="js-curtain sticky bottom-0 overflow-hidden bg-surface text-ink opacity-0"
+      className="js-curtain sticky bottom-0 flex min-h-svh flex-col overflow-hidden bg-surface text-ink opacity-0"
     >
       <CurtainGate />
       <GridLines />
@@ -47,7 +50,7 @@ export function Footer() {
       {/* Wordmark gigante cortado por el borde de abajo. */}
       <div
         aria-hidden="true"
-        className="@container pointer-events-none relative mt-20 md:mt-28"
+        className="@container pointer-events-none relative mt-auto pt-20 md:pt-28"
       >
         <p className="shell h-[min(0.62em,calc(100svh-28rem))] font-display text-[calc((100cqi-2*var(--margin))/1.71)] leading-[0.8] uppercase">
           Tato

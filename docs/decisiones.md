@@ -55,7 +55,7 @@ Cambios al spec (`docs/spec.md`) acordados durante la implementación, con fecha
 - **Ahora:** el mismo anillo, pero armado con cards DOM y transforms 3D (`perspective` + `rotateY`), sin Three.js. Swipe con inercia, snap a la card del frente, card del frente iluminada, roll de nombre y puntos de progreso. Mantiene los botones anterior/siguiente y el teclado.
 - **Motivo:** el usuario pidió que mobile impacte igual que desktop. Así no se bajan ~150 KB de Three.js y 10 texturas por datos móviles.
 - En desktop sigue el anillo WebGL. El anillo CSS también es el fallback de desktop sin WebGL o con reduced motion.
-- **Capturas:** las saqué con Playwright de las demos en vivo, con reduced motion para tomar el estado final de las animaciones. Rubros con TODO en `src/content/projects.ts`. El bar va como "Bar de bandas" (nombre del spec): es una demo y no consta que la marca de la captura sea un cliente real.
+- **Capturas:** las saqué con Playwright de las demos en vivo, con reduced motion para tomar el estado final de las animaciones. Rubros con TODO en `src/content/projects.ts`. El bar se muestra como "Whiskey Bar": es cliente real y dio el OK (auditoría, pregunta 5).
 
 ## 2026-12-10 · Anillo de trabajos (fase 5)
 
@@ -67,7 +67,7 @@ Cambios al spec (`docs/spec.md`) acordados durante la implementación, con fecha
 
 ## 2026-12-10 · Sobre mí (fase 6)
 
-- **Nombre del bar:** "Bar de bandas", el del spec. Es una demo y no consta que la marca de la captura (Whiskey Resto Bar) sea un cliente real.
+- **Nombre del bar:** "Whiskey Bar". Whiskey Resto Bar es cliente real y dio el OK para mostrar su página (auditoría, pregunta 5; antes figuraba como demo "Bar de bandas").
 - **Título con interlineado 0.95** (spec: 0.88 para `display-xl`). La virgulilla de MUÑECO tocaba la T de ATRÁS. Es el mismo criterio que con el hero.
 - **Velocidad del marquee:** sale de `ScrollTrigger.getVelocity()`, no de `lenis.velocity`. Mide lo mismo (Lenis mueve el scroll nativo) y además anda en mobile, donde no hay Lenis.
 - **Nombres del stack en mobile:** 11 px y tracking 0.02em (spec: `label` 12 px / 0.08em). Si no, TYPESCRIPT no entra en la última celda (~80 px). Desde md vuelve al `label`.
@@ -181,3 +181,13 @@ Referencias por número a los hallazgos de `docs/auditoria.md`.
 4. **Trabajos entra en una pantalla (#13).** La card mobile baja de 80% a 70% del alto: a 390×844 la sección mide 842 px, con los botones. En 375×667 y 320×568 sigue pasando un poco (los botones quedan debajo del borde).
 5. **Proceso (pregunta 4, opción A).** El recorrido termina con el panel 04 contra el margen derecho: el último panel toma el ancho de su contenido y la distancia se calcula hasta su borde. El bloque título + paneles queda centrado en la pantalla, sin el hueco entre los dos (`mt-auto`).
 6. **Tablet (pregunta 3, opción A, y #16).** La mascota grande del hero también se ve entre 768 y 1023 (`lg:hidden`, hasta 28rem). En tablet vertical, la card de Trabajos pasa de `min(80vw, 48svh)` a `min(88vw, 66svh)`: de 496 a 684 px de ancho en 768×1024.
+
+## 2026-12-11 · Auditoría, bloque P2
+
+1. **Copy de Proceso.** Paso 03: "Armo la página en el plazo que acordamos." (antes "en el plazo determinado en base a lo acordado"), pasado por Humanizer.
+2. **Bio (pregunta 6, opción B).** No se tocó: la escribe el usuario. Queda pendiente en `src/content/about.ts`.
+3. **Whiskey Bar (pregunta 5).** Es cliente real y dio el OK: se muestra como "Whiskey Bar" (actualizadas las notas de las fases 5 y 6).
+4. **Áreas táctiles de 44 px (#27).** Logo del header con `min-h-11 min-w-11` (la mascota sigue en 40). El mail y "Volver arriba" del footer suman un `::before` invisible de 44 px de alto, así el texto y el subrayado no se mueven.
+5. **Foco después del menú mobile (#9).** Al elegir una sección, el foco pasa a esa sección (`tabindex="-1"`, sin anillo) en vez de volver al botón del menú.
+6. **Footer de pantalla completa (pregunta 9, opción A).** `min-h-svh` con el wordmark empujado abajo: la cortina tapa todo y ya no queda la franja del CTA (56 px en desktop, 276 en mobile).
+7. **HABLEMOS en mobile (pregunta 8, opción A).** El tamaño sale del ancho: `(100vw − 2 márgenes) / 3.85` (la palabra mide 3.81 em en Anton). Llena el ancho de margen a margen. Desde md queda el `clamp` de antes.
