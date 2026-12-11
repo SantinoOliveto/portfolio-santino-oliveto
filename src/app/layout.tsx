@@ -6,6 +6,7 @@ import "./globals.css";
 import { MascotSprite } from "@/components/mascot/mascot-sprite";
 import { INTRO_KEY } from "@/lib/intro";
 import { SmoothScroll } from "@/lib/lenis";
+import { asset } from "@/lib/utils";
 
 // Spec §9: precargar solo Anton (es el LCP).
 const anton = Anton({
@@ -58,6 +59,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             }
           </style>
         </noscript>
+        {/* Next 16 no enlaza app/favicon.ico si hay icon.svg. Sin link, los navegadores viejos lo piden en la
+            raíz del dominio y en GitHub Pages no está ahí (basePath). Los nuevos usan icon.svg. */}
+        <link rel="icon" href={asset("/favicon.ico")} sizes="48x48" />
       </head>
       <body>
         <SmoothScroll />

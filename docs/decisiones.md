@@ -213,3 +213,16 @@ Reemplaza el snap direccional del bloque P0 (punto 1).
 3. **Nav, menú, logo, flecha del hero y scrollbar.** Siguen usando `goTo()` → `sectionStart()`, que parte de `sectionTop()` y suma lo que el snap ya resolvía: pines, header escondido y el `[data-snap-at]` de Propuesta. Sin Lenis (mobile, reduced motion) ahora también usa ese destino, con `window.scrollTo` suave. Antes iba con `scrollIntoView` y el snap CSS lo corregía. El listener de links internos pasa a estar activo en todos los tamaños. Medido: desktop #trabajos 2133 y #proceso 5380 exactos desde arriba y desde abajo; mobile #trabajos y #proceso con el borde en 0, y la flecha del hero deja PROPUESTA a 32 px.
 4. **Puntos intermedios de Proceso.** Con scroll libre el recorrido horizontal puede quedar en cualquier punto. El contenido de cada panel (`.js-edge`) baja de opacidad mientras cruza un margen y a mitad de panel ya no se ve. Antes quedaban fragmentos cortados contra el borde de la pantalla. La línea vertical del panel queda, como la grilla. Se calcula en el `onUpdate` del tween, así sigue al scrub. Al principio y al final del recorrido se ve igual que antes. En Trabajos, a mitad de giro las dos cards se ven enteras, sin cortes.
 5. **Mobile.** `ScrollTrigger.config({ ignoreMobileResize: true })` ya estaba en `gsap.ts`. Las alturas de pantalla completa van todas en `svh`.
+
+## 2026-12-11 · Favicon y manifest
+
+1. **Fuente:** `public/mascota/tato-color.svg`, recortado a la caja de la cabeza (846×938 sobre 1254) y centrado sobre naranja `#FF5A1F`. Se genera todo con `node scripts/icons.mjs`; a los derivados se les saca la metadata c2pa del original.
+2. **Archivos (convenciones de App Router):**
+   - **`src/app/icon.svg`:** pestaña, esquina de 18%, cabeza con 4% de aire.
+   - **`src/app/apple-icon.png`:** 180, a sangre, porque iOS redondea solo.
+   - **`src/app/favicon.ico`:** 16, 32 y 48, con entradas PNG.
+   - **`public/icon-192.png` y `icon-512.png`:** para el manifest, con más aire y esquina de 22%.
+3. **16 px en pixel art.** A 16 el dibujo entero quedaba en una mancha gris y no se distinguían los ojos. Hay una versión de 16×16 dibujada pixel por pixel: pelo, ojos con brillo, bigote, sonrisa y barba; la grilla está en el script. El `.ico` la usa en su entrada de 16. `icon.svg` trae las dos versiones con una media query interna (`max-width: 24px`), porque Chrome y Firefox usan el SVG para la pestaña. En Chrome: a 16 px dibuja la pixel y a 32, la cabeza completa. En pantallas 2x la pestaña también muestra la pixel (el SVG mide 16 px CSS).
+4. **Manifest** (`src/app/manifest.webmanifest`): íconos 192 y 512, `background_color` naranja y `theme_color` `#0A0A0A`. Rutas relativas (`icon-192.png`, `start_url: "./"`): se resuelven contra la URL del manifest, así que andan con cualquier basePath.
+5. **`favicon.ico` enlazado a mano** en `layout.tsx` con `asset()`. Next 16 no genera su `<link>` cuando hay `icon.svg`. Sin el link, un navegador viejo lo pide en la raíz del dominio y en GitHub Pages está en `/<repo>/`.
+6. **Verificado con `NEXT_PUBLIC_BASE_PATH=/repo-test`:** los cuatro links salen con el prefijo y los seis archivos (ico, svg, apple, manifest, 192, 512) dan 200 bajo `/repo-test/`. `start_url` resuelve a `/repo-test/`.
