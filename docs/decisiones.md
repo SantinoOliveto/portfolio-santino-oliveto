@@ -161,7 +161,7 @@ Capturas en `docs/feedback/ronda1/`.
 
 Referencias por número a los hallazgos de `docs/auditoria.md`.
 
-1. **Snap direccional (pregunta 1, opción C).**
+1. **Snap direccional (pregunta 1, opción C).** *Reemplazado: volvimos a scroll libre (ver "Scroll libre" más abajo).*
    - **Desktop:** reemplaza al de la ronda 2 un solo ScrollTrigger global (`lenis.tsx`) con `snap` `directional` + `inertia`. Cada sección es un tramo `[inicio, final]`. Adentro de una sección más alta que la pantalla, o de un pin con recorrido, el scroll es libre. En el hueco entre el final de una y el inicio de la siguiente encaja hacia donde se iba, así que nunca deshace un movimiento.
    - **Pin de Trabajos:** frena en cada proyecto con el mismo snap global (`data-snap-steps`). El snap propio del pin peleaba con la inercia de Lenis.
    - **Inercia de Lenis:** al arrancar el snap se corta en el lugar (`onStart`). Si no, Lenis pisaba la animación, el sentido se leía al revés y volvía para atrás: era la causa de fondo de los rebotes.
@@ -203,3 +203,13 @@ Referencias por número a los hallazgos de `docs/auditoria.md`.
 4. **Footer en mobile.**
    - **Posición:** el bloque (mascota, mail, volver arriba, © y firma) baja hasta quedar 40 px arriba del wordmark (`max-md:mt-auto`); el aire queda arriba, en negro. Desde md sigue arriba, como antes.
    - **Íconos:** sobre de mail a la izquierda del mail (`MailIcon`, mismo trazo que `ArrowIcon`), y la flecha de "Volver arriba" pasa a la izquierda del texto. Van en todos los tamaños para no duplicar markup; en desktop es el único cambio visible.
+
+## 2026-12-11 · Scroll libre
+
+Reemplaza el snap direccional del bloque P0 (punto 1).
+
+1. **Sin snap global.** Se sacó el ScrollTrigger con snap de toda la página (`lenis.tsx`) y el `scroll-snap-type: y proximity` de mobile (`globals.css`). En desktop scrollea Lenis y en mobile, el scroll nativo. El scroll queda donde lo dejás: probado con rueda a 1440×900, frena en 200 y en 560 sin saltar a ninguna sección.
+2. **Único snap: el anillo de Trabajos (desktop).** Va en el trigger del recorrido sticky (`works.tsx`) y frena en el proyecto más cercano a donde iba a parar la inercia (`directional: false`). Con el snap direccional, entrar o salir unos px hacía saltar un proyecto entero. ScrollTrigger solo encaja con el scroll adentro del recorrido, así que pasado un extremo se sale libre. Mantiene el corte de la inercia de Lenis en `onStart` y no actúa mientras se arrastra la scrollbar (`scroller.hold`). Probado: un gesto chico vuelve al proyecto y uno de más de media pantalla pasa al siguiente, en los dos sentidos. Un gesto normal desde el primer o el último proyecto sale de la sección (1733 y 3433), y un flick largo la cruza entera. En mobile el anillo no tiene pin ni snap de scroll: el swipe vertical sobre la card lo maneja el navegador (`touch-action: pan-y`).
+3. **Nav, menú, logo, flecha del hero y scrollbar.** Siguen usando `goTo()` → `sectionStart()`, que parte de `sectionTop()` y suma lo que el snap ya resolvía: pines, header escondido y el `[data-snap-at]` de Propuesta. Sin Lenis (mobile, reduced motion) ahora también usa ese destino, con `window.scrollTo` suave. Antes iba con `scrollIntoView` y el snap CSS lo corregía. El listener de links internos pasa a estar activo en todos los tamaños. Medido: desktop #trabajos 2133 y #proceso 5380 exactos desde arriba y desde abajo; mobile #trabajos y #proceso con el borde en 0, y la flecha del hero deja PROPUESTA a 32 px.
+4. **Puntos intermedios de Proceso.** Con scroll libre el recorrido horizontal puede quedar en cualquier punto. El contenido de cada panel (`.js-edge`) baja de opacidad mientras cruza un margen y a mitad de panel ya no se ve. Antes quedaban fragmentos cortados contra el borde de la pantalla. La línea vertical del panel queda, como la grilla. Se calcula en el `onUpdate` del tween, así sigue al scrub. Al principio y al final del recorrido se ve igual que antes. En Trabajos, a mitad de giro las dos cards se ven enteras, sin cortes.
+5. **Mobile.** `ScrollTrigger.config({ ignoreMobileResize: true })` ya estaba en `gsap.ts`. Las alturas de pantalla completa van todas en `svh`.

@@ -36,7 +36,7 @@ export function Proposal() {
       <GridLines />
 
       <Reveal className="relative shell grid-page gap-y-10 pb-24 md:pb-32">
-        {/* data-snap-at: el snap encaja acá, debajo del degradé (ver lenis.tsx). */}
+        {/* data-snap-at: el nav llega acá, debajo del degradé (sectionStart en sections.ts). */}
         <div data-snap-at className="col-span-full">
           <SectionLabel>Propuesta</SectionLabel>
         </div>

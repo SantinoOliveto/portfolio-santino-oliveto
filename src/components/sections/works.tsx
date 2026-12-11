@@ -244,12 +244,30 @@ export function Works() {
 
           // Spec §6: sección fija mientras el scroll recorre las cards (una pantalla por proyecto). Es sticky
           // en CSS y no un pin de ScrollTrigger: el paso a position: fixed sumaba CLS 1 (auditoría #10).
-          // Frena en cada proyecto con el snap global (data-snap-steps, lenis.tsx).
+          // Frena en cada proyecto: es el único snap de la página (scroll libre, docs/decisiones.md).
+          // ScrollTrigger solo encaja con el scroll adentro del recorrido: pasado un extremo, se sale libre.
           if (motion && desktop && COUNT > 1) {
             track.current = ScrollTrigger.create({
               trigger: section.parentElement,
               start: "top top",
               end: "bottom bottom",
+              snap: {
+                // Al proyecto más cercano a donde iba a frenar (con la inercia), no al siguiente en el
+                // sentido del scroll: así entrar o salir unos px no salta un proyecto entero.
+                snapTo: (p) =>
+                  scroller.hold ? p : Math.round(p * (COUNT - 1)) / (COUNT - 1),
+                directional: false,
+                delay: 0.05,
+                duration: { min: 0.3, max: 0.8 },
+                ease: "power3.inOut",
+                // ScrollTrigger decide cuando Lenis todavía arrastra su inercia: si no se corta, Lenis
+                // pisa la animación del snap y la deshace (auditoría, bloque P0).
+                onStart: () =>
+                  scroller.lenis?.scrollTo(window.scrollY, {
+                    immediate: true,
+                    force: true,
+                  }),
+              },
               onUpdate: (self) => {
                 const base = -self.progress * STEP * (COUNT - 1);
                 const moved = base - r.base;
@@ -386,7 +404,6 @@ export function Works() {
         ref={ref}
         id="trabajos"
         data-theme="black"
-        data-snap-steps={COUNT - 1}
         aria-labelledby="trabajos-title"
         className="relative top-0 z-10 flex flex-col overflow-hidden bg-surface pt-[calc(var(--header-h)+1.5rem)] pb-8 text-ink max-md:min-h-svh md:h-svh md:pb-10 motion-safe:md:sticky"
       >

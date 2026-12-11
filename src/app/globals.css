@@ -244,22 +244,6 @@
     }
   }
 
-  /* Snap en mobile (auditoría, pregunta 1 C): nativo y de proximidad, sin Lenis ni JS. En desktop lo
-     hace un ScrollTrigger (lenis.tsx); con reduced motion no hay snap. Propuesta encaja en su contenido,
-     debajo del degradé, como en desktop. */
-  @media (width < 768px) and (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-snap-type: y proximity;
-    }
-    main section[data-theme]:not(:has([data-snap-at])),
-    [data-snap-at] {
-      scroll-snap-align: start;
-    }
-    [data-snap-at] {
-      scroll-margin-top: calc(var(--header-h) + 2rem);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,

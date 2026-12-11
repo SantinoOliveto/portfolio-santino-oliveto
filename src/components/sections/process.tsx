@@ -41,7 +41,8 @@ export function Process() {
             v: index + 1,
             duration: 0.6,
             ease: EASE.out,
-            onUpdate: () => void (nums[index].textContent = pad(Math.round(n.v))),
+            onUpdate: () =>
+              void (nums[index].textContent = pad(Math.round(n.v))),
             onComplete: () => settle(index),
             onInterrupt: () => settle(index),
           });
@@ -77,11 +78,33 @@ export function Process() {
               );
             // Sticky en CSS en vez de pin (auditoría #10: el pin sumaba CLS). El recorrido es el alto del
             // envoltorio y se mide antes de cada refresh.
+            let margin = 0;
             const size = () => {
               wrap.style.height = `${innerHeight + distance()}px`;
+              margin = parseFloat(getComputedStyle(track).paddingLeft);
             };
             size();
             ScrollTrigger.addEventListener("refreshInit", size);
+            // Scroll libre: el recorrido puede quedar en cualquier punto. El contenido de un panel se apaga
+            // mientras cruza un margen (a mitad de panel ya no se ve), en vez de quedar cortado contra el
+            // borde de la pantalla. La línea del panel queda, como la grilla.
+            const bodies = panels.map((p) =>
+              p.querySelector<HTMLElement>(".js-edge")!,
+            );
+            const edges = () => {
+              const x = gsap.getProperty(track, "x") as number;
+              panels.forEach((p, i) => {
+                const left = p.offsetLeft + x;
+                const out = Math.max(
+                  margin - left,
+                  left + p.offsetWidth - (innerWidth - margin),
+                  0,
+                );
+                bodies[i].style.opacity = String(
+                  gsap.utils.clamp(0, 1, 1 - out / (p.offsetWidth / 2)),
+                );
+              });
+            };
             // Spec §6: los paneles se desplazan en X con scrub 1.
             ScrollTrigger.create({
               trigger: wrap,
@@ -89,7 +112,12 @@ export function Process() {
               end: "bottom bottom",
               scrub: 1,
               invalidateOnRefresh: true,
-              animation: gsap.to(track, { x: () => -distance(), ease: "none" }),
+              animation: gsap.to(track, {
+                x: () => -distance(),
+                ease: "none",
+                onUpdate: edges, // también mientras el scrub alcanza al scroll
+              }),
+              onRefresh: edges,
               onUpdate: (self) =>
                 activate(Math.round(self.progress * (panels.length - 1))),
             });
@@ -99,6 +127,7 @@ export function Process() {
             return () => {
               ScrollTrigger.removeEventListener("refreshInit", size);
               wrap.style.height = "";
+              bodies.forEach((b) => (b.style.opacity = ""));
               reset();
             };
           } else {
@@ -147,17 +176,19 @@ export function Process() {
               key={step.name}
               className="js-panel border-t border-rule pt-6 transition-opacity duration-500 ease-out-expo group-data-pinned/proc:w-[min(42rem,58vw)] group-data-pinned/proc:shrink-0 group-data-pinned/proc:border-t-0 group-data-pinned/proc:border-l group-data-pinned/proc:pt-0 group-data-pinned/proc:pr-10 group-data-pinned/proc:pl-6 group-data-pinned/proc:last:w-auto group-data-pinned/proc:last:pr-0 data-[state=out]:opacity-25 data-[state=past]:opacity-40"
             >
-              <span
-                aria-hidden="true"
-                className="js-num block font-display text-display-xxl leading-[0.85] text-accent tabular-nums"
-              >
-                {pad(i + 1)}
-              </span>
-              <h3 className="mt-6 font-display text-display-l uppercase md:mt-8">
-                <span className="sr-only">Paso {i + 1}: </span>
-                {step.name}
-              </h3>
-              <p className="mt-4 max-w-[34ch] text-body-l">{step.text}</p>
+              <div className="js-edge">
+                <span
+                  aria-hidden="true"
+                  className="js-num block font-display text-display-xxl leading-[0.85] text-accent tabular-nums"
+                >
+                  {pad(i + 1)}
+                </span>
+                <h3 className="mt-6 font-display text-display-l uppercase md:mt-8">
+                  <span className="sr-only">Paso {i + 1}: </span>
+                  {step.name}
+                </h3>
+                <p className="mt-4 max-w-[34ch] text-body-l">{step.text}</p>
+              </div>
             </li>
           ))}
         </ol>
