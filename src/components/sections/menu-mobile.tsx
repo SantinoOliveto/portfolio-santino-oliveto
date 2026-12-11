@@ -4,6 +4,7 @@ import { useEffect, useRef, type MouseEvent } from "react";
 import { ButtonWhatsApp } from "@/components/ui/button-whatsapp";
 import { Square } from "@/components/ui/nav-link";
 import { EMAIL, NAV } from "@/content/site";
+import { MailLink } from "@/components/ui/mail-link";
 import { DUR, EASE, SplitText, gsap, useGSAP } from "@/lib/gsap";
 import { goTo } from "@/lib/lenis";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -179,12 +180,9 @@ export function MenuMobile({ open, onClose, active }: Props) {
           </div>
           <ul className="js-menu-fade flex justify-between gap-4 font-mono text-label uppercase">
             <li>
-              <a
-                href={`mailto:${EMAIL}`}
-                className="inline-flex min-h-11 items-center"
-              >
+              <MailLink className="inline-flex min-h-11 items-center">
                 <span className="link-underline">{EMAIL}</span>
-              </a>
+              </MailLink>
             </li>
           </ul>
         </div>

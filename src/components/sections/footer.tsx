@@ -4,6 +4,7 @@ import { GridLines } from "@/components/ui/grid-lines";
 import { ArrowIcon, MailIcon } from "@/components/ui/icons";
 import { SIGNATURE } from "@/content/about";
 import { EMAIL } from "@/content/site";
+import { MailLink } from "@/components/ui/mail-link";
 
 // before: área táctil de 44 px de alto sin mover el texto ni el subrayado (spec, auditoría #27).
 const LINK =
@@ -29,10 +30,10 @@ export function Footer() {
         />
         <ul className="col-span-full flex flex-col items-start gap-3 md:col-span-3 lg:col-span-4 lg:col-start-7">
           <li>
-            <a href={`mailto:${EMAIL}`} className={LINK}>
+            <MailLink className={LINK}>
               <MailIcon className="mr-2 inline size-3.5 -translate-y-px" />
               {EMAIL}
-            </a>
+            </MailLink>
           </li>
         </ul>
         <a

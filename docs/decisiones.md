@@ -171,7 +171,7 @@ Referencias por número a los hallazgos de `docs/auditoria.md`.
 3. **Hero escondido después de su pin.** Con `pinSpacing: false` el titular quedaba debajo de Propuesta y se transparentaba por el final del degradé. Pasado el pin se esconde (`autoAlpha 0`) y vuelve al subir.
 4. **Flotante de WhatsApp (pregunta 2, opción A).** Se esconde mientras cualquier parte de Trabajos está en pantalla: tapaba "Siguiente".
 5. **Tildes (#18, #21).** `text-hero` pasa a 0.95. Los títulos con máscara entran desde `yPercent 140` (antes 110): con 110 las tildes asomaban dentro de la máscara antes de la entrada.
-6. **WhatsApp (pregunta 7).** El número sigue siendo placeholder con TODO en `site.ts`; lo carga el usuario.
+6. **WhatsApp (pregunta 7).** El número sigue siendo placeholder con TODO en `site.ts`; lo carga el usuario. *Cargado: ver "Contacto real" más abajo.*
 
 ## 2026-12-11 · Auditoría, bloque P1
 
@@ -226,3 +226,9 @@ Reemplaza el snap direccional del bloque P0 (punto 1).
 4. **Manifest** (`src/app/manifest.webmanifest`): íconos 192 y 512, `background_color` naranja y `theme_color` `#0A0A0A`. Rutas relativas (`icon-192.png`, `start_url: "./"`): se resuelven contra la URL del manifest, así que andan con cualquier basePath.
 5. **`favicon.ico` enlazado a mano** en `layout.tsx` con `asset()`. Next 16 no genera su `<link>` cuando hay `icon.svg`. Sin el link, un navegador viejo lo pide en la raíz del dominio y en GitHub Pages está en `/<repo>/`.
 6. **Verificado con `NEXT_PUBLIC_BASE_PATH=/repo-test`:** los cuatro links salen con el prefijo y los seis archivos (ico, svg, apple, manifest, 192, 512) dan 200 bajo `/repo-test/`. `start_url` resuelve a `/repo-test/`.
+
+## 2026-12-11 · Contacto real
+
+1. **WhatsApp:** número real `5491121895575` en `site.ts`, sin el TODO. Los seis links de WhatsApp de la página (header, flotante y botones `ButtonWhatsApp`) salen de `WHATSAPP_URL`. El mensaje precargado sigue con su TODO para confirmarlo.
+2. **Mail con asunto y cuerpo precargados** (`MAILTO` en `site.ts`). Asunto: "Consulta por una landing". Cuerpo: "¡Hola, Santino! Tengo un negocio de ___ y me interesa una página. ¿Lo charlamos?", pasado por Humanizer; el cliente completa el rubro en el hueco. Va con `encodeURIComponent`, así los espacios salen como `%20` (con `+` algunos clientes de mail los muestran literales). Lo usan el footer y también el menú mobile, para que el mismo mail no abra de dos maneras distintas. El texto visible sigue siendo la dirección.
+3. **Mail en la compu → Gmail.** En Chrome de PC, sin un programa de mail configurado, el `mailto:` no abría nada. `MailLink` (`components/ui/mail-link.tsx`) lo usan el footer y el menú mobile. Con mouse o trackpad (`hover: hover` y `pointer: fine`) abre el redactor de Gmail (`GMAIL_COMPOSE`) en otra pestaña, con el mismo asunto y cuerpo. En el celu sigue el `mailto:`: en Android deja elegir la app (Gmail incluida) y en iPhone abre la app de mail que esté por defecto. El `href` queda en `mailto:`: "copiar dirección" funciona, y sin JS anda como antes. Ctrl/Cmd+clic no se intercepta.
