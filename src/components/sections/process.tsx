@@ -21,6 +21,9 @@ export function Process() {
         const panels = gsap.utils.toArray<HTMLElement>(".js-panel", root);
         const counted = new Set<number>();
         const mm = gsap.matchMedia();
+        const nums = panels.map((p) => p.querySelector(".js-num")!);
+        // El HTML ya trae el número final; esto lo repone si una cuenta quedó a medias.
+        const settle = (i: number) => void (nums[i].textContent = pad(i + 1));
 
         // Spec §7 ProcessPanel: Fuera · Activo · Pasado. El número cuenta desde 00 la primera vez que se activa.
         let current = -2;
@@ -33,18 +36,22 @@ export function Process() {
           });
           if (index < 0 || counted.has(index)) return;
           counted.add(index);
-          const num = panels[index].querySelector(".js-num")!;
           const n = { v: 0 };
           gsap.to(n, {
             v: index + 1,
             duration: 0.6,
             ease: EASE.out,
-            onUpdate: () => void (num.textContent = pad(Math.round(n.v))),
+            onUpdate: () => void (nums[index].textContent = pad(Math.round(n.v))),
+            onComplete: () => settle(index),
+            onInterrupt: () => settle(index),
           });
+          // Failsafe: si el ticker se frena (pestaña de fondo, ahorro de batería) nunca queda un 00.
+          setTimeout(() => settle(index), 1000);
         };
 
         const reset = () => {
           current = -2;
+          nums.forEach((_, i) => settle(i));
           panels.forEach((panel) => delete panel.dataset.state);
           delete root.dataset.pinned;
         };
