@@ -195,3 +195,7 @@ Referencias por número a los hallazgos de `docs/auditoria.md`.
 ## 2026-12-11 · Retoques finales antes de producción
 
 1. **Íconos de los pilares de Propuesta.** Se dibujan de una al entrar en pantalla (`top 90%`), una sola vez: 0,5 s por trazo con 0,1 s de escalonado, ~0,6 s en total. Antes tardaban 1,5 s (1 s por trazo + 0,2 s de demora), y al scrollear parecían atados al progreso.
+2. **Card de Trabajos en mobile.**
+   - **Descripción entera:** sin `line-clamp` en mobile; el bloque crece hacia arriba sobre la captura. En desktop sigue cortada en 2 líneas. A 320 px la descripción va en 5 líneas y tapa buena parte de la card: se eligió no achicar la captura para no perder más alto.
+   - **Degradé:** pasa de 3/4 de la card, negro pleno hasta la mitad, a 3/5 con 95% → 80% → transparente. Reemplaza el punto 3 del bloque P1: la captura se ve y el texto se sigue leyendo.
+   - **Franja naranja:** Trabajos medía 842 px en 844 y asomaba 1,6 px de Qué incluye. En mobile la sección tiene `min-h-svh`.

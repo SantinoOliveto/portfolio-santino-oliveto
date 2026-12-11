@@ -7,7 +7,7 @@ export type Project = {
   slug: string;
   name: string;
   sector: string;
-  description: string; // máx. 2 líneas en Trabajos (se corta con "…" si se pasa)
+  description: string; // desktop: máx. 2 líneas (se corta con "…"); mobile se lee entera
   status: string; // texto libre, va al lado del rubro: "Detailing automotor · Demo"
   url: string;
   shots: string[]; // alt de cada captura, en orden

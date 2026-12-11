@@ -388,7 +388,7 @@ export function Works() {
         data-theme="black"
         data-snap-steps={COUNT - 1}
         aria-labelledby="trabajos-title"
-        className="relative top-0 z-10 flex flex-col overflow-hidden bg-surface pt-[calc(var(--header-h)+1.5rem)] pb-8 text-ink md:h-svh md:pb-10 motion-safe:md:sticky"
+        className="relative top-0 z-10 flex flex-col overflow-hidden bg-surface pt-[calc(var(--header-h)+1.5rem)] pb-8 text-ink max-md:min-h-svh md:h-svh md:pb-10 motion-safe:md:sticky"
       >
         <GridLines />
 
@@ -450,7 +450,8 @@ export function Works() {
                     {p.status && ` · ${p.status}`}
                   </p>
                   {/* Va en el mismo bloque que el nombre: rota con el mismo roll. */}
-                  <p className="mt-3 line-clamp-2 max-w-[44ch] text-body">
+                  {/* Mobile entera (retoques finales); en desktop sigue cortada en 2 líneas. */}
+                  <p className="mt-3 max-w-[44ch] text-body md:line-clamp-2">
                     {p.description}
                   </p>
                 </div>
