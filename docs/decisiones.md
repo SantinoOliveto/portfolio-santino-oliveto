@@ -238,3 +238,7 @@ Reemplaza el snap direccional del bloque P0 (punto 1).
 1. **Workflow** `.github/workflows/deploy.yml`: en cada push a `main` (o a mano desde Actions) hace `npm ci`, lint y build, y publica `out/` con las actions oficiales de Pages (`configure-pages`, `upload-pages-artifact`, `deploy-pages`).
 2. **basePath:** sale de `configure-pages` (`base_path`): `/portfolio-santino-oliveto` en github.io, y vacío si después se usa un dominio propio. Así no queda el nombre del repo escrito a mano. No se usa `static_site_generator: next` de esa action, que reescribe el `next.config`.
 3. **Sin `.nojekyll`:** con el deploy por Actions no corre Jekyll, así que `_next/` se publica igual.
+
+## 2026-12-11 · Manifest sin instalación
+
+1. **`display: "browser"`** (antes `standalone`). Con `standalone` y los íconos 192/512, Chrome de Android trataba la página como app instalable y mostraba el cartel "Instalar". Para un portfolio no suma. Con `browser` no lo ofrece; el manifest sigue dando los íconos y el `theme_color`, y "Agregar a pantalla principal" del menú sigue andando como acceso directo.
