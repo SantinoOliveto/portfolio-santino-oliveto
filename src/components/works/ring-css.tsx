@@ -78,7 +78,7 @@ export function RingCSS({ onPick }: { onPick: (i: number) => void }) {
                   </picture>
                 ))}
                 {/* Mobile: el nombre va superpuesto abajo de la card; el degradé lo hace legible. */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-tato-black from-35% via-tato-black/85 to-transparent md:hidden" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 bg-linear-to-t from-tato-black from-50% via-tato-black/90 via-70% to-transparent md:hidden" />
                 <div
                   className="js-card-dim pointer-events-none absolute inset-0 bg-tato-black"
                   style={{ opacity: 1 - brightness(facing(i, 0)) }}

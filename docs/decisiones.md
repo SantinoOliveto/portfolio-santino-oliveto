@@ -172,3 +172,12 @@ Referencias por número a los hallazgos de `docs/auditoria.md`.
 4. **Flotante de WhatsApp (pregunta 2, opción A).** Se esconde mientras cualquier parte de Trabajos está en pantalla: tapaba "Siguiente".
 5. **Tildes (#18, #21).** `text-hero` pasa a 0.95. Los títulos con máscara entran desde `yPercent 140` (antes 110): con 110 las tildes asomaban dentro de la máscara antes de la entrada.
 6. **WhatsApp (pregunta 7).** El número sigue siendo placeholder con TODO en `site.ts`; lo carga el usuario.
+
+## 2026-12-11 · Auditoría, bloque P1
+
+1. **Sticky en vez de pin (#10).** Trabajos y Proceso ya no usan `pin` de ScrollTrigger: cada sección es `position: sticky` dentro de un envoltorio `[data-pin-track]` que da el recorrido. En Trabajos el alto sale de CSS (`motion-safe:md:h-[calc(var(--count)*100svh)]`); en Proceso lo mide el JS antes de cada refresh. El paso a `position: fixed` del pin sumaba CLS 1 por sección (2.0 en total) y ahora da 0. Además no hace falta reordenar triggers (`refreshPriority`/`sort`). El hero sigue pineado: arranca en 0 y no genera shift.
+2. **Anillo sincronizado (#11).** En desktop, botones, drag, teclado y click en una card llevan el scroll al proyecto, y el giro extra se absorbe al llegar. Antes la rueda quedaba en otro proyecto que el que mostraba el anillo.
+3. **Overlay de la card mobile (#14).** El degradé pasa a 3/4 de la card, opaco hasta la mitad y al 90% hasta el 70%: el texto de la captura ya no se ve detrás del nombre.
+4. **Trabajos entra en una pantalla (#13).** La card mobile baja de 80% a 70% del alto: a 390×844 la sección mide 842 px, con los botones. En 375×667 y 320×568 sigue pasando un poco (los botones quedan debajo del borde).
+5. **Proceso (pregunta 4, opción A).** El recorrido termina con el panel 04 contra el margen derecho: el último panel toma el ancho de su contenido y la distancia se calcula hasta su borde. El bloque título + paneles queda centrado en la pantalla, sin el hueco entre los dos (`mt-auto`).
+6. **Tablet (pregunta 3, opción A, y #16).** La mascota grande del hero también se ve entre 768 y 1023 (`lg:hidden`, hasta 28rem). En tablet vertical, la card de Trabajos pasa de `min(80vw, 48svh)` a `min(88vw, 66svh)`: de 496 a 684 px de ancho en 768×1024.

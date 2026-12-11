@@ -51,7 +51,8 @@ export function sectionTop(section: HTMLElement) {
 
 const boxOf = (section: HTMLElement) => {
   const parent = section.parentElement;
-  return parent?.classList.contains("pin-spacer") ? parent : section;
+  // .pin-spacer: pin de ScrollTrigger (hero). [data-pin-track]: recorrido de una sección sticky.
+  return parent?.matches(".pin-spacer, [data-pin-track]") ? parent : section;
 };
 
 const AIR = 32; // 2rem: lo que queda entre el header y el contenido (pt de las secciones)

@@ -62,7 +62,7 @@ export function Hero() {
             delay: 0.6,
           },
         );
-        // Mascota (solo mobile): entra con rebote, el único elemento que rebota (spec §1).
+        // Mascota (mobile y tablet): entra con rebote, el único elemento que rebota (spec §1).
         gsap.fromTo(
           mascot,
           { autoAlpha: 0, scale: 0.6, transformOrigin: "50% 100%" },
@@ -132,12 +132,13 @@ export function Hero() {
       <GridLines tall className="js-hero-grid" />
 
       <div className="relative shell flex h-full flex-col pt-[calc(var(--header-h)+--spacing(6))] pb-6 md:pt-[calc(var(--header-h)+--spacing(8))] md:pb-12">
-        {/* Mobile: la mascota llena el hueco entre el header y el titular y sigue el dedo o la inclinación. */}
-        <div className="js-hero-mascot js-reveal flex min-h-0 flex-1 items-center justify-center py-6 md:hidden">
+        {/* Mobile y tablet (auditoría, pregunta 3): la mascota llena el hueco entre el header y el titular
+            y sigue el dedo o la inclinación. */}
+        <div className="js-hero-mascot js-reveal flex min-h-0 flex-1 items-center justify-center py-6 lg:hidden">
           <Mascot
             variant="color"
             follow="touch"
-            className="aspect-square h-full max-h-80 max-w-full"
+            className="aspect-square h-full max-h-80 max-w-full md:max-h-[28rem]"
           />
         </div>
 

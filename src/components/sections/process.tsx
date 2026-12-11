@@ -43,6 +43,12 @@ export function Process() {
           });
         };
 
+        const reset = () => {
+          current = -2;
+          panels.forEach((panel) => delete panel.dataset.state);
+          delete root.dataset.pinned;
+        };
+
         mm.add({ motion: MOTION_OK, desktop: "(min-width: 768px)" }, (ctx) => {
           const { motion, desktop } = ctx.conditions!;
           // Reduced motion: paneles apilados y quietos (sin data-state se ven todos).
@@ -51,23 +57,43 @@ export function Process() {
           if (desktop) {
             // El layout horizontal existe solo con el pin: sin JS o con reduced motion quedan apilados.
             root.dataset.pinned = "";
-            const distance = () => track.scrollWidth - track.clientWidth;
-            // Spec §6: sección pineada, los paneles se desplazan en X con scrub 1.
+            const wrap = root.parentElement!;
+            const last = panels[panels.length - 1];
+            // Termina con el último panel contra el margen derecho (auditoría, pregunta 4).
+            const distance = () =>
+              Math.max(
+                0,
+                last.offsetLeft +
+                  last.offsetWidth -
+                  track.clientWidth +
+                  parseFloat(getComputedStyle(track).paddingRight),
+              );
+            // Sticky en CSS en vez de pin (auditoría #10: el pin sumaba CLS). El recorrido es el alto del
+            // envoltorio y se mide antes de cada refresh.
+            const size = () => {
+              wrap.style.height = `${innerHeight + distance()}px`;
+            };
+            size();
+            ScrollTrigger.addEventListener("refreshInit", size);
+            // Spec §6: los paneles se desplazan en X con scrub 1.
             ScrollTrigger.create({
-              trigger: root,
-              pin: true,
+              trigger: wrap,
               start: "top top",
-              end: () => `+=${distance()}`,
+              end: "bottom bottom",
               scrub: 1,
               invalidateOnRefresh: true,
-              refreshPriority: 1,
               animation: gsap.to(track, { x: () => -distance(), ease: "none" }),
               onUpdate: (self) =>
                 activate(Math.round(self.progress * (panels.length - 1))),
             });
             activate(0);
-            ScrollTrigger.sort();
+            // El cambio de layout mueve todo lo que viene después.
             ScrollTrigger.refresh();
+            return () => {
+              ScrollTrigger.removeEventListener("refreshInit", size);
+              wrap.style.height = "";
+              reset();
+            };
           } else {
             // Mobile (spec §8): apilados, sin pin; se activa el panel que cruza el 60% de la pantalla.
             panels.forEach((panel, i) =>
@@ -81,55 +107,54 @@ export function Process() {
             activate(-1);
           }
 
-          return () => {
-            current = -2;
-            panels.forEach((panel) => delete panel.dataset.state);
-            delete root.dataset.pinned;
-          };
+          return reset;
         });
       }),
     { scope: ref },
   );
 
   return (
-    <section
-      ref={ref}
-      id="proceso"
-      data-theme="black"
-      aria-labelledby="proceso-title"
-      className="group/proc relative flex flex-col overflow-x-clip bg-surface pt-[calc(var(--header-h)+2rem)] pb-24 text-ink data-pinned:h-svh data-pinned:pb-12 md:pb-32"
-    >
-      <GridLines />
-      <Reveal className="relative shell">
-        <SectionLabel>Proceso</SectionLabel>
-        <h2
-          id="proceso-title"
-          className="js-title mt-6 font-display text-display-xl leading-[0.95] text-balance uppercase"
-        >
-          {PROCESS.title}
-        </h2>
-      </Reveal>
-
-      <ol className="js-track relative shell mt-12 flex flex-col gap-12 group-data-pinned/proc:mt-auto group-data-pinned/proc:flex-row group-data-pinned/proc:gap-0 md:mt-20">
-        {PROCESS.steps.map((step, i) => (
-          <li
-            key={step.name}
-            className="js-panel border-t border-rule pt-6 transition-opacity duration-500 ease-out-expo group-data-pinned/proc:w-[min(42rem,58vw)] group-data-pinned/proc:shrink-0 group-data-pinned/proc:border-t-0 group-data-pinned/proc:border-l group-data-pinned/proc:pt-0 group-data-pinned/proc:pr-10 group-data-pinned/proc:pl-6 data-[state=out]:opacity-25 data-[state=past]:opacity-40"
+    // Envoltorio del recorrido sticky en desktop: el JS le da el alto.
+    <div data-pin-track>
+      <section
+        ref={ref}
+        id="proceso"
+        data-theme="black"
+        aria-labelledby="proceso-title"
+        className="group/proc relative top-0 flex flex-col overflow-x-clip bg-surface pt-[calc(var(--header-h)+2rem)] pb-24 text-ink data-pinned:sticky data-pinned:h-svh data-pinned:justify-center data-pinned:pb-12 md:pb-32"
+      >
+        <GridLines />
+        <Reveal className="relative shell">
+          <SectionLabel>Proceso</SectionLabel>
+          <h2
+            id="proceso-title"
+            className="js-title mt-6 font-display text-display-xl leading-[0.95] text-balance uppercase"
           >
-            <span
-              aria-hidden="true"
-              className="js-num block font-display text-display-xxl leading-[0.85] text-accent tabular-nums"
+            {PROCESS.title}
+          </h2>
+        </Reveal>
+
+        <ol className="js-track relative shell mt-12 flex flex-col gap-12 group-data-pinned/proc:flex-row group-data-pinned/proc:gap-0 md:mt-20">
+          {PROCESS.steps.map((step, i) => (
+            <li
+              key={step.name}
+              className="js-panel border-t border-rule pt-6 transition-opacity duration-500 ease-out-expo group-data-pinned/proc:w-[min(42rem,58vw)] group-data-pinned/proc:shrink-0 group-data-pinned/proc:border-t-0 group-data-pinned/proc:border-l group-data-pinned/proc:pt-0 group-data-pinned/proc:pr-10 group-data-pinned/proc:pl-6 group-data-pinned/proc:last:w-auto group-data-pinned/proc:last:pr-0 data-[state=out]:opacity-25 data-[state=past]:opacity-40"
             >
-              {pad(i + 1)}
-            </span>
-            <h3 className="mt-6 font-display text-display-l uppercase md:mt-8">
-              <span className="sr-only">Paso {i + 1}: </span>
-              {step.name}
-            </h3>
-            <p className="mt-4 max-w-[34ch] text-body-l">{step.text}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
+              <span
+                aria-hidden="true"
+                className="js-num block font-display text-display-xxl leading-[0.85] text-accent tabular-nums"
+              >
+                {pad(i + 1)}
+              </span>
+              <h3 className="mt-6 font-display text-display-l uppercase md:mt-8">
+                <span className="sr-only">Paso {i + 1}: </span>
+                {step.name}
+              </h3>
+              <p className="mt-4 max-w-[34ch] text-body-l">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
   );
 }

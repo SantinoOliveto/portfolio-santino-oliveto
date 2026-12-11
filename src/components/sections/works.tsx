@@ -26,6 +26,7 @@ import { RingCSS } from "@/components/works/ring-css";
 import { PROJECTS } from "@/content/projects";
 import { DUR, EASE, MOTION_OK, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 import { afterPaint } from "@/lib/defer";
+import { scroller } from "@/lib/lenis";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
@@ -83,6 +84,8 @@ export function Works() {
   const ref = useRef<HTMLElement>(null);
   // angle sigue a base (scroll) + offset (drag, botones, teclado) con inercia.
   const ring = useRef({ base: 0, offset: 0, angle: 0, dir: -1 });
+  // Recorrido sticky de desktop: con él, el proyecto se elige con el scroll.
+  const track = useRef<ScrollTrigger | null>(null);
   const drag = useRef({ x: 0, t: 0, v: 0, dist: 0, moved: false, degPerPx: 0 });
   const visible = useRef(false);
   // Touch: corre el video de la card del frente mientras la sección está en pantalla (lo arma el setup).
@@ -93,23 +96,35 @@ export function Works() {
   // Lleva el objetivo a la card más cercana y avanza `cards` (positivo = siguiente), sin pasar los topes.
   const settle = useCallback((cards = 0) => {
     const r = ring.current;
-    r.offset =
-      clampAngle(Math.round((r.base + r.offset) / STEP) * STEP - cards * STEP) -
-      r.base;
+    const target = clampAngle(
+      Math.round((r.base + r.offset) / STEP) * STEP - cards * STEP,
+    );
+    r.offset = target - r.base;
+    // Desktop: botones, drag y teclado llevan el scroll al proyecto; el offset se absorbe al llegar
+    // (onUpdate). Antes movían solo el anillo y la rueda quedaba en otro proyecto (auditoría #11).
+    const t = track.current;
+    if (!t) return;
+    const y = t.start + ((t.end - t.start) * -target) / (STEP * (COUNT - 1));
+    if (scroller.lenis) scroller.lenis.scrollTo(y);
+    else window.scrollTo({ top: y });
   }, []);
 
   // Click en una card: si ya está al frente abre el proyecto; si no, la trae por el camino corto.
-  const pick = useCallback((i: number) => {
-    if (drag.current.moved) return;
-    const r = ring.current;
-    const target = r.base + r.offset;
-    if (i === frontOf(clampAngle(target))) {
-      window.open(PROJECTS[i].url, "_blank", "noopener,noreferrer");
-      return;
-    }
-    const d = -i * STEP - target;
-    r.offset += LOOP ? (((d % 360) + 540) % 360) - 180 : d;
-  }, []);
+  const pick = useCallback(
+    (i: number) => {
+      if (drag.current.moved) return;
+      const r = ring.current;
+      const target = r.base + r.offset;
+      if (i === frontOf(clampAngle(target))) {
+        window.open(PROJECTS[i].url, "_blank", "noopener,noreferrer");
+        return;
+      }
+      const d = -i * STEP - target;
+      r.offset += LOOP ? (((d % 360) + 540) % 360) - 180 : d;
+      settle();
+    },
+    [settle],
+  );
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -227,28 +242,30 @@ export function Works() {
           };
           gsap.ticker.add(tick);
 
-          // Spec §6: sección pineada; el scroll recorre las cards (una pantalla por proyecto) y frena en cada una.
+          // Spec §6: sección fija mientras el scroll recorre las cards (una pantalla por proyecto). Es sticky
+          // en CSS y no un pin de ScrollTrigger: el paso a position: fixed sumaba CLS 1 (auditoría #10).
+          // Frena en cada proyecto con el snap global (data-snap-steps, lenis.tsx).
           if (motion && desktop && COUNT > 1) {
-            ScrollTrigger.create({
-              trigger: section,
-              pin: true,
+            track.current = ScrollTrigger.create({
+              trigger: section.parentElement,
               start: "top top",
-              end: `+=${(COUNT - 1) * 100}%`,
-              // El header y el flotante crean sus triggers antes: este se calcula primero para que cuenten el espacio del pin.
-              refreshPriority: 1,
-              // Frena en cada proyecto con el snap global (data-snap-steps, lenis.tsx): un snap propio acá
-              // peleaba con la inercia de Lenis y deshacía una rueda (auditoría).
+              end: "bottom bottom",
               onUpdate: (self) => {
-                r.base = -self.progress * STEP * (COUNT - 1);
+                const base = -self.progress * STEP * (COUNT - 1);
+                const moved = base - r.base;
+                r.base = base;
+                // El scroll que va hacia donde apunta el offset lo absorbe: al llegar queda en 0.
+                if (moved * r.offset > 0)
+                  r.offset =
+                    Math.sign(r.offset) *
+                    Math.max(0, Math.abs(r.offset) - Math.abs(moved));
               },
             });
-            // Los triggers que ya existían se recalculan después del pin (sort aplica refreshPriority).
-            ScrollTrigger.sort();
-            ScrollTrigger.refresh();
           }
 
           return () => {
             gsap.ticker.remove(tick);
+            track.current = null;
             r.base = 0;
           };
         });
@@ -359,97 +376,105 @@ export function Works() {
   );
 
   return (
-    <section
-      ref={ref}
-      id="trabajos"
-      data-theme="black"
-      data-snap-steps={COUNT - 1}
-      aria-labelledby="trabajos-title"
-      className="relative z-10 flex flex-col overflow-hidden bg-surface pt-[calc(var(--header-h)+1.5rem)] pb-8 text-ink md:h-svh md:pb-10"
+    // Recorrido del sticky: una pantalla por proyecto, solo en desktop con motion (spec §8: mobile sin pines).
+    <div
+      data-pin-track
+      className="motion-safe:md:h-[calc(var(--count)*100svh)]"
+      style={{ "--count": COUNT } as CSSProperties}
     >
-      <GridLines />
-
-      <div className="relative shell flex items-center justify-between font-mono text-label uppercase">
-        <h2 id="trabajos-title" className="flex items-center gap-2">
-          <Square active />
-          Trabajos
-        </h2>
-        <div aria-hidden="true" className="flex tabular-nums">
-          <Roll>
-            {PROJECTS.map((_, i) => (
-              <span key={i} className="js-work-count" style={hiddenUnless(i)}>
-                {pad(i + 1)}
-              </span>
-            ))}
-          </Roll>
-          <span>/{pad(PROJECTS.length)}</span>
-        </div>
-      </div>
-
-      <div
-        role="group"
-        aria-roledescription="carrusel"
-        aria-label="Trabajos, girá para ver más"
-        onKeyDown={onKey}
-        // Radio de un anillo de SLOTS cards (ring.ts): con pocos proyectos ocupan un arco y las vecinas asoman.
-        // Mobile (ronda 2): card vertical 390:844 de ~80% del alto, con el nombre superpuesto (misma celda de grilla).
-        className="mt-6 grid flex-1 [--card-h:calc(var(--card-w)*844/390)] [--card-w:min(80vw,calc(80svh*390/844))] [--ring-r:calc((var(--card-w)+1.25rem)*var(--slots)/6.2832)] [--tilt:6deg] md:mt-0 md:flex md:flex-col md:[--card-h:calc(var(--card-w)*0.625)] md:[--card-w:min(56vw,74svh)] md:[--tilt:7deg] md:portrait:[--card-w:min(80vw,48svh)] md:[@media(max-height:800px)]:[--card-w:min(56vw,62svh)]"
-        style={{ "--slots": SLOTS } as CSSProperties}
+      <section
+        ref={ref}
+        id="trabajos"
+        data-theme="black"
+        data-snap-steps={COUNT - 1}
+        aria-labelledby="trabajos-title"
+        className="relative top-0 z-10 flex flex-col overflow-hidden bg-surface pt-[calc(var(--header-h)+1.5rem)] pb-8 text-ink md:h-svh md:pb-10 motion-safe:md:sticky"
       >
-        <div className="js-stage relative h-(--card-h) cursor-grab touch-pan-y select-none [grid-area:1/1] active:cursor-grabbing md:h-auto md:flex-1">
-          <RingCSS onPick={pick} />
-        </div>
+        <GridLines />
 
-        {/* Progreso: un punto por proyecto. */}
-        <div aria-hidden="true" className="relative shell mt-4 flex gap-1.5">
-          {PROJECTS.map((p, i) => (
-            <Square key={p.slug} active={front === i} />
-          ))}
-        </div>
-
-        <div className="contents md:relative md:shell md:mt-6 md:flex md:flex-row md:items-end md:justify-between">
-          {/* Mobile: encima de la card del frente; los toques pasan al escenario (drag y click). */}
-          <Roll className="pointer-events-none z-10 mx-auto mb-9 w-(--card-w) self-end px-4 [grid-area:1/1] md:pointer-events-auto md:mx-0 md:mb-0 md:w-auto md:px-0">
-            {PROJECTS.map((p, i) => (
-              <div
-                key={p.slug}
-                aria-hidden={i !== front}
-                className="js-work-name"
-                style={hiddenUnless(i)}
-              >
-                {/* pt: aire para la tilde de LÚCIDO dentro de la máscara del roll. */}
-                <h3 className="pt-[0.15em] font-display text-display-l text-balance uppercase">
-                  {p.name}
-                </h3>
-                <p className="mt-2 font-mono text-label text-tato-ash uppercase">
-                  {p.sector}
-                  {p.status && ` · ${p.status}`}
-                </p>
-                {/* Va en el mismo bloque que el nombre: rota con el mismo roll. */}
-                <p className="mt-3 line-clamp-2 max-w-[44ch] text-body">
-                  {p.description}
-                </p>
-              </div>
-            ))}
-          </Roll>
-
-          <div className="relative mt-6 flex gap-2 max-md:shell md:mt-0">
-            <ButtonLink
-              href={PROJECTS[front].url}
-              label="Ver en vivo"
-              diagonal
-              className="flex-1 md:flex-none"
-            />
-            <StepButton label="Anterior" onClick={() => settle(-1)} back />
-            <StepButton label="Siguiente" onClick={() => settle(1)} />
+        <div className="relative shell flex items-center justify-between font-mono text-label uppercase">
+          <h2 id="trabajos-title" className="flex items-center gap-2">
+            <Square active />
+            Trabajos
+          </h2>
+          <div aria-hidden="true" className="flex tabular-nums">
+            <Roll>
+              {PROJECTS.map((_, i) => (
+                <span key={i} className="js-work-count" style={hiddenUnless(i)}>
+                  {pad(i + 1)}
+                </span>
+              ))}
+            </Roll>
+            <span>/{pad(PROJECTS.length)}</span>
           </div>
         </div>
-      </div>
 
-      <p className="sr-only" aria-live="polite">
-        {`Proyecto ${front + 1} de ${COUNT}: ${PROJECTS[front].name}`}
-      </p>
-    </section>
+        <div
+          role="group"
+          aria-roledescription="carrusel"
+          aria-label="Trabajos, girá para ver más"
+          onKeyDown={onKey}
+          // Radio de un anillo de SLOTS cards (ring.ts): con pocos proyectos ocupan un arco y las vecinas asoman.
+          // Mobile (ronda 2): card vertical 390:844 con el nombre superpuesto (misma celda de grilla). 70% del alto
+          // (antes 80%) para que la sección entre en una pantalla de 390×844 con los botones (auditoría #13).
+          className="mt-6 grid flex-1 [--card-h:calc(var(--card-w)*844/390)] [--card-w:min(80vw,calc(70svh*390/844))] [--ring-r:calc((var(--card-w)+1.25rem)*var(--slots)/6.2832)] [--tilt:6deg] md:mt-0 md:flex md:flex-col md:[--card-h:calc(var(--card-w)*0.625)] md:[--card-w:min(56vw,74svh)] md:[--tilt:7deg] md:portrait:[--card-w:min(88vw,66svh)] md:[@media(max-height:800px)]:[--card-w:min(56vw,62svh)]"
+          style={{ "--slots": SLOTS } as CSSProperties}
+        >
+          <div className="js-stage relative h-(--card-h) cursor-grab touch-pan-y select-none [grid-area:1/1] active:cursor-grabbing md:h-auto md:flex-1">
+            <RingCSS onPick={pick} />
+          </div>
+
+          {/* Progreso: un punto por proyecto. */}
+          <div aria-hidden="true" className="relative shell mt-4 flex gap-1.5">
+            {PROJECTS.map((p, i) => (
+              <Square key={p.slug} active={front === i} />
+            ))}
+          </div>
+
+          <div className="contents md:relative md:shell md:mt-6 md:flex md:flex-row md:items-end md:justify-between">
+            {/* Mobile: encima de la card del frente; los toques pasan al escenario (drag y click). */}
+            <Roll className="pointer-events-none z-10 mx-auto mb-9 w-(--card-w) self-end px-4 [grid-area:1/1] md:pointer-events-auto md:mx-0 md:mb-0 md:w-auto md:px-0">
+              {PROJECTS.map((p, i) => (
+                <div
+                  key={p.slug}
+                  aria-hidden={i !== front}
+                  className="js-work-name"
+                  style={hiddenUnless(i)}
+                >
+                  {/* pt: aire para la tilde de LÚCIDO dentro de la máscara del roll. */}
+                  <h3 className="pt-[0.15em] font-display text-display-l text-balance uppercase">
+                    {p.name}
+                  </h3>
+                  <p className="mt-2 font-mono text-label text-tato-ash uppercase">
+                    {p.sector}
+                    {p.status && ` · ${p.status}`}
+                  </p>
+                  {/* Va en el mismo bloque que el nombre: rota con el mismo roll. */}
+                  <p className="mt-3 line-clamp-2 max-w-[44ch] text-body">
+                    {p.description}
+                  </p>
+                </div>
+              ))}
+            </Roll>
+
+            <div className="relative mt-6 flex gap-2 max-md:shell md:mt-0">
+              <ButtonLink
+                href={PROJECTS[front].url}
+                label="Ver en vivo"
+                diagonal
+                className="flex-1 md:flex-none"
+              />
+              <StepButton label="Anterior" onClick={() => settle(-1)} back />
+              <StepButton label="Siguiente" onClick={() => settle(1)} />
+            </div>
+          </div>
+        </div>
+
+        <p className="sr-only" aria-live="polite">
+          {`Proyecto ${front + 1} de ${COUNT}: ${PROJECTS[front].name}`}
+        </p>
+      </section>
+    </div>
   );
 }
 
