@@ -51,3 +51,21 @@ export function ArrowIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+// Sobre del mail del footer: mismo trazo que ArrowIcon.
+export function MailIcon({ className }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="square"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+    >
+      <path d="M1.5 3.5h13v9h-13ZM2 4l6 5 6-5" />
+    </svg>
+  );
+}
