@@ -7,9 +7,8 @@ export const WHATSAPP_MESSAGE =
   "¡Hola, Tato! Vi tu página y quiero una para mi emprendimiento.";
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
-// TODO: Instagram y mail reales.
-export const INSTAGRAM_URL = "https://www.instagram.com/TODO";
-export const EMAIL = "TODO@TODO.com";
+// Sin Instagram: el único que hay es personal (docs/decisiones.md).
+export const EMAIL = "santinooliveto1@gmail.com";
 
 export const NEW_TAB = "(se abre en otra pestaña)";
 

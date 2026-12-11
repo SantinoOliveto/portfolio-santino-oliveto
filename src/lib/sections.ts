@@ -37,3 +37,16 @@ export function watchSections(
     ),
   );
 }
+
+// Secciones del main en orden, para el snap y las marcas de la scrollbar.
+export const mainSections = () => [
+  ...document.querySelectorAll<HTMLElement>("main section[data-theme]"),
+];
+
+// Scroll en el que arranca una sección. Si está pineada, manda su .pin-spacer: está en el flujo,
+// mientras que la sección pineada está fija y su caja no dice dónde empieza.
+export function sectionTop(section: HTMLElement) {
+  const parent = section.parentElement;
+  const box = parent?.classList.contains("pin-spacer") ? parent : section;
+  return box.getBoundingClientRect().top + window.scrollY;
+}

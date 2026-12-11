@@ -6,19 +6,19 @@ import { MOTION_OK, gsap, useGSAP } from "@/lib/gsap";
 import { afterPaint } from "@/lib/defer";
 import { cn } from "@/lib/utils";
 
-export type MascotHandle = { blink: () => void; wink: () => void };
+export type MascotHandle = { blink: () => void };
 
 type Props = {
   // "auto": color sobre naranja y mono sobre negro, según el data-theme del ancestro.
   variant: "color" | "mono" | "auto";
-  // "pointer": pupilas al mouse (solo mouse; en touch respira, parpadea y guiña, spec §8).
+  // "pointer": pupilas al mouse (solo mouse; en touch respira y parpadea).
   // "touch": sigue el dedo y la inclinación del celu (hero mobile, docs/decisiones.md).
   follow?: "pointer" | "touch" | "none";
   className?: string;
   ref?: Ref<MascotHandle>;
 };
 
-// Spec §6/§7: pupilas ±14 unidades con lerp 0.2, cabeza ±4°, parpadeo 0.12 s, guiño 0.35 s,
+// Spec §6/§7: pupilas ±14 unidades con lerp 0.2, cabeza ±4°, parpadeo 0.12 s,
 // respira 1→1.02 en 3 s. Parpadeo cada 3–6 s con mouse y cada 6–10 s en touch.
 const PUPIL = 14;
 const TILT = 4;
@@ -30,13 +30,12 @@ const VIEWBOX = "121 107 1000 1000";
 export function Mascot({ variant, follow = "pointer", className, ref }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const uid = useId().replace(/[^\w-]/g, "");
-  const actions = useRef<MascotHandle>({ blink: () => {}, wink: () => {} });
+  const actions = useRef<MascotHandle>({ blink: () => {} });
 
   useImperativeHandle(
     ref,
     () => ({
       blink: () => actions.current.blink(),
-      wink: () => actions.current.wink(),
     }),
     [],
   );
@@ -53,9 +52,11 @@ export function Mascot({ variant, follow = "pointer", className, ref }: Props) {
             "(hover: hover) and (pointer: fine)",
           ).matches;
 
-          gsap.to(q(".js-breath"), {
+          // Respira el <svg> entero (capa propia, lo compone la GPU): escalar un <g> adentro repinta
+          // todo el dibujo en cada frame y en mobile traba el scroll. El origen es PIVOT en % del viewBox.
+          gsap.to(svg, {
             scale: 1.02,
-            svgOrigin: PIVOT,
+            transformOrigin: "50.6% 104.3%",
             duration: 1.5,
             ease: "sine.inOut",
             yoyo: true,
@@ -63,20 +64,19 @@ export function Mascot({ variant, follow = "pointer", className, ref }: Props) {
           });
 
           // Párpado: el rect crece hasta data-full y la línea del borde baja con él; yoyo lo reabre.
-          const close = (side: string, half: number, hold = 0) => {
+          const close = (half: number) => {
             const vars = {
               duration: half,
               ease: "power2.inOut",
               yoyo: true,
               repeat: 1,
-              repeatDelay: hold,
             };
             const data = (el: Element, key: string) =>
               Number((el as SVGElement).dataset[key]);
             return gsap
               .timeline()
               .to(
-                q(`.js-lid${side}`),
+                q(".js-lid"),
                 {
                   ...vars,
                   attr: {
@@ -86,7 +86,7 @@ export function Mascot({ variant, follow = "pointer", className, ref }: Props) {
                 0,
               )
               .to(
-                q(`.js-line${side}`),
+                q(".js-line"),
                 {
                   ...vars,
                   opacity: 1,
@@ -98,18 +98,15 @@ export function Mascot({ variant, follow = "pointer", className, ref }: Props) {
                 0,
               );
           };
-          actions.current = {
-            blink: () => close("", 0.06),
-            wink: () => close("-right", 0.125, 0.1),
-          };
+          // Sin guiño (ronda 1): solo el parpadeo normal.
+          actions.current = { blink: () => close(0.06) };
 
           let next: gsap.core.Tween | undefined;
           const schedule = () => {
             next = gsap.delayedCall(
               fine ? gsap.utils.random(3, 6) : gsap.utils.random(6, 10),
               () => {
-                if (Math.random() < 0.2) actions.current.wink();
-                else actions.current.blink();
+                actions.current.blink();
                 schedule();
               },
             );
@@ -162,7 +159,13 @@ export function Mascot({ variant, follow = "pointer", className, ref }: Props) {
             ([entry]) => (visible = entry.isIntersecting),
           );
           const update = () => {
-            if (!visible) return;
+            // Quieto (o fuera de pantalla) no se escribe nada: cada cambio repinta el SVG.
+            if (
+              !visible ||
+              (Math.abs(target.x - cur.x) < 1e-3 &&
+                Math.abs(target.y - cur.y) < 1e-3)
+            )
+              return;
             cur.x += (target.x - cur.x) * LERP;
             cur.y += (target.y - cur.y) * LERP;
             setX(cur.x * PUPIL);
@@ -192,7 +195,7 @@ export function Mascot({ variant, follow = "pointer", className, ref }: Props) {
             window.removeEventListener("touchmove", onTouch);
             window.removeEventListener("touchend", onRelease);
             window.removeEventListener("deviceorientation", onTilt);
-            actions.current = { blink: () => {}, wink: () => {} };
+            actions.current = { blink: () => {} };
           };
         });
       }),
@@ -208,62 +211,59 @@ export function Mascot({ variant, follow = "pointer", className, ref }: Props) {
       viewBox={VIEWBOX}
       aria-hidden="true"
       focusable="false"
-      className={cn("overflow-visible", className)}
+      className={cn("overflow-visible will-change-transform", className)}
     >
-      <g className="js-breath">
-        <g className="js-tilt">
-          {variants.map((v) => (
-            <g
-              key={v}
-              className={cn(
-                variant === "auto" &&
-                  (v === "color"
-                    ? "in-data-[theme=black]:hidden"
-                    : "hidden in-data-[theme=black]:inline"),
-              )}
-            >
-              <use href={`#tato-base-${v}`} />
-              {MASCOT_EYES[v].map((eye, i) => {
-                const side = i ? "-right" : "";
-                const clipId = `${uid}-${v}-${i}`;
-                return (
-                  <g key={i}>
-                    <clipPath id={clipId}>
-                      <path d={eye.clip} />
-                    </clipPath>
-                    <g clipPath={`url(#${clipId})`}>
-                      <path
-                        className="js-pupil"
-                        d={eye.pupil.d}
-                        fill={eye.pupil.fill}
-                      />
-                      <rect
-                        className={cn("js-lid", side && "js-lid-right")}
-                        data-full={eye.lid.full}
-                        x={eye.lid.x}
-                        y={eye.lid.y}
-                        width={eye.lid.width}
-                        height={0}
-                        fill={eye.lid.fill}
-                      />
-                      <rect
-                        className={cn("js-line", side && "js-line-right")}
-                        data-full={eye.lid.full}
-                        data-y={eye.line.y}
-                        x={eye.line.x}
-                        y={eye.line.y}
-                        width={eye.line.width}
-                        height={eye.line.height}
-                        fill={eye.line.fill}
-                        opacity={0}
-                      />
-                    </g>
+      <g className="js-tilt">
+        {variants.map((v) => (
+          <g
+            key={v}
+            className={cn(
+              variant === "auto" &&
+                (v === "color"
+                  ? "in-data-[theme=black]:hidden"
+                  : "hidden in-data-[theme=black]:inline"),
+            )}
+          >
+            <use href={`#tato-base-${v}`} />
+            {MASCOT_EYES[v].map((eye, i) => {
+              const clipId = `${uid}-${v}-${i}`;
+              return (
+                <g key={i}>
+                  <clipPath id={clipId}>
+                    <path d={eye.clip} />
+                  </clipPath>
+                  <g clipPath={`url(#${clipId})`}>
+                    <path
+                      className="js-pupil"
+                      d={eye.pupil.d}
+                      fill={eye.pupil.fill}
+                    />
+                    <rect
+                      className="js-lid"
+                      data-full={eye.lid.full}
+                      x={eye.lid.x}
+                      y={eye.lid.y}
+                      width={eye.lid.width}
+                      height={0}
+                      fill={eye.lid.fill}
+                    />
+                    <rect
+                      className="js-line"
+                      data-full={eye.lid.full}
+                      data-y={eye.line.y}
+                      x={eye.line.x}
+                      y={eye.line.y}
+                      width={eye.line.width}
+                      height={eye.line.height}
+                      fill={eye.line.fill}
+                      opacity={0}
+                    />
                   </g>
-                );
-              })}
-            </g>
-          ))}
-        </g>
+                </g>
+              );
+            })}
+          </g>
+        ))}
       </g>
     </svg>
   );

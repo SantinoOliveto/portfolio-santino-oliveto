@@ -88,7 +88,7 @@ export function Marquee({ rows }: { rows: string[][] }) {
           className={cn("py-3 md:py-4", r % 2 && "bg-ink text-surface")}
         >
           {/* Dos copias iguales: al llegar a -50% la pista vuelve a 0 sin salto. Cada copia repite la fila para cubrir pantallas anchas. */}
-          <div className="js-marquee-track flex w-max">
+          <div className="js-marquee-track flex w-max will-change-transform">
             {[0, 1].map((copy) => (
               <div key={copy} className="flex shrink-0">
                 {[...row, ...row].map((word, i) => (

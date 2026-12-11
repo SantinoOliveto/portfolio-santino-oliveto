@@ -10,6 +10,7 @@ import { Proposal } from "@/components/sections/proposal";
 import { Works } from "@/components/sections/works";
 import { CursorMount } from "@/components/ui/cursor-mount";
 import { GridLines } from "@/components/ui/grid-lines";
+import { Scrollbar } from "@/components/ui/scrollbar";
 import { WhatsAppFloat } from "@/components/ui/whatsapp-float";
 import { SectionWipes } from "@/components/ui/wipes";
 import type { ReactNode } from "react";
@@ -40,6 +41,7 @@ export default function Home() {
       <Footer />
       <WhatsAppFloat />
       <SectionWipes />
+      <Scrollbar />
       <CursorMount />
     </>
   );

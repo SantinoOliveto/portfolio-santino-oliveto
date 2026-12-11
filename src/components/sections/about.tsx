@@ -26,9 +26,9 @@ export function About() {
       <GridLines />
       <Marquee rows={MARQUEE} />
 
-      <Reveal className="relative shell grid-page gap-y-12 py-16 md:py-24 lg:py-32">
+      <Reveal className="relative shell grid-page gap-y-12 py-16 md:py-20">
         <div className="col-span-full lg:col-span-5">
-          <div className="mx-auto w-[min(70vw,22rem)] md:w-[min(50vw,24rem)] lg:sticky lg:top-[calc(var(--header-h)+3rem)] lg:mx-0 lg:w-full lg:max-w-[30rem]">
+          <div className="mx-auto w-[min(84vw,26rem)] md:w-[min(64vw,32rem)] lg:sticky lg:top-[calc(var(--header-h)+3rem)] lg:w-full lg:max-w-[40rem]">
             <Mascot variant="color" className="aspect-square w-full" />
           </div>
         </div>

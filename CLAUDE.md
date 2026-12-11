@@ -14,7 +14,7 @@ Portfolio one-page. Export estático para GitHub Pages.
 
 - Next.js 16 (App Router, TypeScript, `src/`, alias `@/*`), `output: "export"`, `images.unoptimized`.
 - Tailwind CSS v4: tokens en `@theme` de `src/app/globals.css` (no hay `tailwind.config`).
-- GSAP + `@gsap/react` (ScrollTrigger, SplitText) y Lenis. Three.js / R3F / drei solo para el anillo de trabajos, con `next/dynamic` y `ssr: false`.
+- GSAP + `@gsap/react` (ScrollTrigger, SplitText) y Lenis. Sin Three.js: el anillo de trabajos es CSS 3D en todos los tamaños (ronda 1, `docs/decisiones.md`).
 - `clsx` vía `cn()` en `src/lib/utils.ts`. Sin tailwind-merge (peso): las variantes van como props, no pisando clases.
 - ESLint + Prettier (`prettier-plugin-tailwindcss`). npm.
 
@@ -35,8 +35,8 @@ Comandos: `npm run dev`, `npm run build` (genera `out/`), `npm run lint`, `npm r
 - Brutalista controlado, naranja (`tato-orange` #FF5A1F) y negro (`tato-black` #0A0A0A) en bloques alternados; crema, grafito y ash como apoyo. Sobre naranja el texto va siempre en negro.
 - Tipos: Anton (display, mayúsculas), Switzer (texto y UI), Roboto Mono (labels). Escala en utilidades `text-display-xxl`, `text-display-xl`, `text-display-l`, `text-heading`, `text-body-l`, `text-body`, `text-label`, `text-button`.
 - Grilla visible de fondo; 4/8/12 columnas según breakpoint. `100svh`, nunca `100vh`.
-- Secciones en orden: Loader, Header, Hero, Propuesta, Trabajos (anillo WebGL), Qué incluye, Proceso, Sobre mí + marquee, CTA final, Footer.
+- Secciones en orden: Loader, Header, Hero, Propuesta, Trabajos (anillo 3D, una card-video por proyecto), Qué incluye, Proceso, Sobre mí + marquee, CTA final, Footer.
 - Mascota como logo vivo (pupilas siguen el cursor, parpadea, guiña).
 - Motion pesado y preciso (`expo.out`, `power4.out`); solo rebota la mascota. Animar solo `transform`, `opacity` y `clip-path`, con `gsap.matchMedia()` y limpieza al desmontar.
-- Mobile first: scroll nativo, sin pinning, carrusel DOM en lugar del anillo WebGL.
-- Objetivos: Lighthouse 90+ mobile, JS inicial ~210 KB gzip sin Three.js (ver `docs/decisiones.md`). Precios no se muestran: todo va por WhatsApp.
+- Mobile first: scroll nativo, sin pines ni barridos con clip-path.
+- Objetivos: Lighthouse 90+ mobile, JS inicial ~210 KB gzip (ver `docs/decisiones.md`). Precios no se muestran: todo va por WhatsApp.

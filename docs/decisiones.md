@@ -106,3 +106,53 @@ Cambios al spec (`docs/spec.md`) acordados durante la implementación, con fecha
   - JS inicial: 204 KB gzip. HTML: 70 KB gzip. Fuentes descargadas: ~88 KB.
   - El LCP simulado (3,5 s) viene de cómo Lighthouse estima el JS que corre antes del primer pintado. El observado es igual al FCP.
 - **Sin verificar:** tilt de la mascota en un Android real y fps del WebGL en una GPU integrada (no hay dispositivo).
+
+## 2026-12-10 · Ronda de correcciones 1
+
+Capturas en `docs/feedback/ronda1/`.
+
+- **Loader:** fondo negro, mascota mono (blanca) y contador en crema, en mobile y desktop. Se aparta del spec §5.1, que lo pedía naranja.
+- **Header mobile:** mascota, WhatsApp y menú en una línea, en una barra flotante separada 8 px de los bordes (8 + 56 px = `--header-h`). Pasado el hero, la barra lleva fondo y borde completo. En mobile el WhatsApp va solo con el ícono, así los tres entran desde 320 px. Al esconderse sube su alto más el margen. Arregla además un bug: al sacar tailwind-merge, el `hidden` del botón de escritorio quedaba pisado por su propio `inline-flex` y el botón aparecía en mobile.
+- **Hero:** sin el label "[ Landings deluxe para negocios de acá ]".
+- **Degradé hero → Propuesta:** pasa a ser el fondo de la sección (`hero-fade` en `globals.css`), más corto (20svh en mobile y 26svh en desktop) y con una curva suave en oklab para evitar la franja marrón. En desktop arranca transparente sobre el hero pineado, así el titular se apaga en vez de quedar cortado. Sin pin (mobile o reduced motion) arranca del naranja. Límite conocido: en desktop sin JS el hero no se pinea y el degradé arranca negro.
+- **Pilares:** los tres títulos en una línea y a la misma altura, con tamaño propio (`clamp(2.5rem, 3.6vw, 4.5rem)`, manda PRECIO ACCESIBLE). Arriba de cada uno, un ícono naranja de trazo 1.5 con puntas rectas, como las flechas: gema, etiqueta y moneda con un 1. Al entrar se dibujan con `stroke-dashoffset` (`.js-draw` en Reveal). Se aparta de la regla de animar solo transform, opacity y clip-path, pero son tres SVG de 56 px y una sola vez.
+- **Trabajos:**
+  - Una card por proyecto. Cada card es un mini video: las capturas se funden cada 1.6 s con un zoom lento y una barra de progreso por tramos, tipo historias. Con mouse corre mientras el cursor está encima; en touch corre solo la card del frente con la sección en pantalla, y las demás vuelven a la portada. Con reduced motion queda la portada fija.
+  - Un punto de progreso por proyecto. El aria-live anuncia "Proyecto N de M: nombre".
+  - **Sin WebGL (decisión del usuario):** el anillo es CSS 3D en todos los tamaños. Se fueron three, @react-three/fiber, @react-three/drei, @types/three y el parche del aviso THREE.Clock. Se aparta del spec §9, que pedía WebGL en desktop.
+  - **Arco tipo coverflow (decisión del usuario):** las cards se ubican en un anillo de `max(proyectos, 8)` lugares (`ring.ts`). Con menos de 8 proyectos ocupan un arco y el giro tiene tope. La card del frente va grande y centrada, y la vecina asoma de costado. Desde 8 proyectos el anillo se cierra y gira sin fin. Sumar un proyecto en `src/content/projects.ts`, con sus capturas en `public/trabajos/<slug>/`, alcanza para que el anillo se arme solo.
+  - Card de `min(56vw, 74svh)` en desktop, `min(80vw, 48svh)` en tablet vertical y `min(76vw, 30rem)` en mobile. El pin dura una pantalla por proyecto.
+  - Riesgo a11y: en touch el video de la card del frente se repite sin fin mientras está en pantalla. WCAG 2.2.2 pide poder pausarlo; hoy se frena al salir de pantalla o al girar, y no corre con reduced motion.
+- **Scroll en mobile:**
+  - Los barridos con clip-path quedan solo para desktop: repintar el clip de una sección entera en cada frame trababa el scroll. En mobile ya no había pines.
+  - La respiración de la mascota pasa del `<g>` interno al `<svg>` con `will-change: transform`. Antes repintaba todo el dibujo en cada frame, en cada mascota visible.
+  - Las pupilas no se escriben si no se movieron.
+  - Las pistas del marquee van en capa propia.
+  - `ScrollTrigger.config({ ignoreMobileResize: true })`: la barra de direcciones del celu ya no recalcula los triggers a mitad del scroll.
+- **Qué incluye:** las filas se alinean por la última línea base (`items-baseline-last`). Si la bajada ocupa 2 líneas crece hacia arriba y todas las filas miden lo mismo.
+- **Sobre mí:** mascota más grande; en desktop llena su columna (hasta 40rem) y queda centrada.
+- **Sin guiño** en todo el sitio (mascota, loader, CTA). Queda el parpadeo. Se aparta del spec §5.1, §5.9 y §6.
+- **CTA final:** sin mascota, todo centrado. El titular pasa a `clamp(4.5rem, 22vw, 26rem)`, casi todo el ancho porque HABLEMOS mide ~3.8em. El botón usa la talla `lg`, ahora 64/80 px de alto, texto de 16/20 px e íconos más grandes.
+
+## 2026-12-10 · Contacto
+
+- **Sin Instagram:** el usuario solo tiene uno personal y no lo quiere mezclar con el laburo. Se fue del footer y del menú mobile. Se aparta del spec §5.10.
+- **Mail:** santinooliveto1@gmail.com, en el footer y en el menú mobile.
+
+## 2026-12-10 · Descripción y estado de los proyectos
+
+- **Campos nuevos en `projects.ts`:** `description` (texto cuerpo, máx. 2 líneas) y `status` (texto libre). Los dos son placeholders con TODO hasta que el usuario escriba los textos.
+- **Dónde se ven:** el estado va al lado del rubro ("DETAILING AUTOMOTOR · DEMO") y la descripción debajo. Los dos van en el mismo bloque que el nombre, así rotan con el mismo roll al cambiar de proyecto. Si una descripción pasa las 2 líneas, se corta con "…" (`line-clamp-2`).
+- **Escenario:** la descripción le saca alto al escenario. En pantallas de hasta 800 px de alto la card baja a `min(56vw, 62svh)`, para que no toque el label de arriba (probado en 1280×720).
+
+## Ronda de correcciones 2
+
+1. **Nav desktop con íconos.** Cada link lleva un ícono de trazo 1.25 (dos cards apiladas, escalones, persona) que reemplaza al □/■. La sección activa se marca con una línea bajo el texto (`aria-current`). El □/■ sigue en el menú mobile, los puntos de Trabajos y los labels de sección.
+2. **Hero.** "Llamativa y accesible." pasa a subtítulo pegado al titular, alineado a la izquierda. Abajo quedan "[ Scroll ]" y la flecha.
+3. **Propuesta.** Label arriba, título y párrafo en la misma fila; el párrafo arranca a la altura de "BUENO,".
+4. **Qué incluye.** Sin flecha en el hover (las filas no son links); el barrido grafito queda.
+5. **Footer.** "Volver arriba" con `self-start`: estirado por la grilla, el subrayado caía al fondo de la fila. "© 2026" y la firma ganan aire respecto del TATO gigante (`mt-20 md:mt-28`).
+6. **Trabajos en mobile.** Card vertical 390:844 de ~80% del alto (`min(80vw, 80svh·390/844)`) con capturas de la versión celu de cada demo (`m1..m5`, sacadas con `scripts/capture-projects.js` en 390×844; `<picture media>` elige vertical u horizontal). Nombre, rubro y descripción superpuestos abajo de la card sobre un degradé, en la misma celda de grilla que el escenario; los toques pasan al anillo. Inclinación 6° en mobile (con 12° la card alta se deformaba). Desktop igual que antes.
+7. **Snap híbrido.** Solo donde hay Lenis (desktop sin reduced motion): mobile sigue con scroll nativo como pide el spec, y con reduced motion no hay snap. A los 150 ms de soltar, si el scroll quedó a menos de 25% de pantalla de un inicio de sección (o del final de la página), encaja con `lenis.scrollTo` 0.9 s expo.out. Más lejos el scroll es libre. No actúa dentro de los pines con recorrido (Trabajos tiene su propio snap, Proceso scrubbea). Propuesta encaja en su contenido, debajo del degradé (`data-snap-at`). Para que no quede aire al encajar, todas las secciones arrancan con `header + 2rem` arriba y `pb-24 md:pb-32` abajo (antes había hasta 160 px por lado).
+8. **Scrollbar propia.** Línea de 1 px con una marca por sección (la activa más larga), thumb de 2 px y el número de sección al lado mientras scrolleás o con hover. El color es el `--ink` del tema que tiene debajo el thumb (crema sobre negro, negro sobre naranja). Arrastrable; un click en la línea lleva hasta ahí. La nativa se esconde solo con `@media (scripting: enabled) and (min-width: 768px) and (hover: hover) and (pointer: fine)`: sin JS, en mobile o con pantalla táctil queda la nativa, y como se decide en CSS no hay salto de layout al hidratar. Va en el margen derecho, sin tapar contenido. `aria-hidden`: rueda y teclado scrollean igual.
+9. **Tildes.** "ajustándome", "donde más", "recién", "página" (Proceso y CTA), "¿Necesitás" y "Gráfico".

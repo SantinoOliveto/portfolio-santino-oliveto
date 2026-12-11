@@ -63,7 +63,6 @@ export function Loader() {
         gsap
           .timeline()
           .to(n, { v: 100, duration: 0.12, ease: "none", onUpdate: render })
-          .call(() => mascot.current?.wink())
           .to(panel, { clipPath: GONE, duration: t.exit, ease: EASE.inOut })
           .to(
             ".js-loader-content",
@@ -98,7 +97,7 @@ export function Loader() {
       ref={ref}
       aria-hidden="true"
       data-lenis-prevent
-      data-theme="orange"
+      data-theme="black"
       className="js-loader fixed inset-0 z-[100] touch-none bg-surface text-ink"
       style={{ clipPath: OPEN }}
     >

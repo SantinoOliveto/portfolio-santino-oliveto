@@ -42,3 +42,5 @@ next-env.d.ts
 
 # Capturas crudas de proyectos (las optimizadas van en public/trabajos)
 scripts/.shots-raw/
+
+/docs

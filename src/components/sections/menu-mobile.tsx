@@ -3,7 +3,7 @@
 import { useEffect, useRef, type MouseEvent } from "react";
 import { ButtonWhatsApp } from "@/components/ui/button-whatsapp";
 import { Square } from "@/components/ui/nav-link";
-import { EMAIL, INSTAGRAM_URL, NAV, NEW_TAB } from "@/content/site";
+import { EMAIL, NAV } from "@/content/site";
 import { DUR, EASE, SplitText, gsap, useGSAP } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
@@ -170,17 +170,6 @@ export function MenuMobile({ open, onClose, active }: Props) {
             />
           </div>
           <ul className="js-menu-fade flex justify-between gap-4 font-mono text-label uppercase">
-            <li>
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center"
-              >
-                <span className="link-underline">Instagram</span>
-                <span className="sr-only"> {NEW_TAB}</span>
-              </a>
-            </li>
             <li>
               <a
                 href={`mailto:${EMAIL}`}

@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Mascot } from "@/components/mascot/mascot";
 import { MenuMobile } from "@/components/sections/menu-mobile";
 import { ButtonWhatsApp } from "@/components/ui/button-whatsapp";
+import { WhatsAppIcon } from "@/components/ui/icons";
 import { NavLink } from "@/components/ui/nav-link";
-import { NAV } from "@/content/site";
+import { NAV, NEW_TAB, WHATSAPP_URL } from "@/content/site";
 import { DUR, EASE, MOTION_OK, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 import { watchSections } from "@/lib/sections";
 import { cn } from "@/lib/utils";
@@ -60,7 +61,8 @@ export function Header() {
           if (value === hidden) return;
           hidden = value;
           gsap.to(bar, {
-            yPercent: value ? -100 : 0,
+            // En mobile la barra flota separada del borde: sube su alto más ese margen.
+            y: value ? -(bar.offsetTop + bar.offsetHeight) : 0,
             duration: DUR.base,
             ease: EASE.out,
             overwrite: true,
@@ -112,16 +114,17 @@ export function Header() {
         Saltar al contenido
       </a>
 
+      {/* Mobile: barra flotante, separada 8 px de los bordes (8 + 56 = --header-h). Con fondo, lleva borde completo. */}
       <div
         ref={barRef}
-        className="relative z-10 h-(--header-h) border-b border-transparent group-data-[solid=true]/header:border-rule group-data-[solid=true]/header:bg-surface"
+        className="relative z-10 h-(--header-h) border-b border-transparent group-data-[solid=true]/header:border-rule group-data-[solid=true]/header:bg-surface max-md:mx-2 max-md:mt-2 max-md:h-14 max-md:border"
       >
-        <div className="shell grid-page h-full items-center">
+        <div className="shell flex h-full items-center gap-2 max-md:px-2 md:grid-page">
           {/* #main y no #inicio: el hero pineado engaña a Lenis y deja el scroll en 100vh. */}
           <a
             href="#main"
             aria-label="Tato, inicio"
-            className="col-span-2 flex items-center gap-3 justify-self-start lg:col-span-3"
+            className="mr-auto flex items-center gap-3 justify-self-start md:col-span-2 lg:col-span-3"
           >
             <Mascot variant="auto" className="size-10" />
             <span
@@ -146,10 +149,20 @@ export function Header() {
             ))}
           </nav>
 
-          <ButtonWhatsApp
-            label="Escribime"
-            className="hidden justify-self-end md:col-span-2 md:inline-flex lg:col-span-3"
-          />
+          {/* El botón trae su inline-flex: el hidden va en un envoltorio (sin tailwind-merge). */}
+          <div className="hidden justify-self-end md:col-span-2 md:block lg:col-span-3">
+            <ButtonWhatsApp label="Escribime" />
+          </div>
+          {/* Mobile: solo el ícono, para que mascota, WhatsApp y menú entren en una línea desde 320 px. */}
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="grid size-11 shrink-0 place-items-center bg-accent text-surface transition-[scale] duration-200 ease-out-expo active:scale-97 md:hidden"
+          >
+            <WhatsAppIcon className="size-5" />
+            <span className="sr-only">Escribime por WhatsApp {NEW_TAB}</span>
+          </a>
 
           <button
             ref={toggleRef}
@@ -157,7 +170,7 @@ export function Header() {
             aria-expanded={menuOpen}
             aria-controls="menu-mobile"
             onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
-            className="col-span-2 flex h-11 items-center gap-3 justify-self-end font-mono text-label uppercase md:hidden"
+            className="flex h-11 items-center gap-3 pl-2 font-mono text-label uppercase md:hidden"
           >
             {menuOpen ? "Cerrar" : "Menú"}
             <span aria-hidden="true" className="relative block h-3 w-6">

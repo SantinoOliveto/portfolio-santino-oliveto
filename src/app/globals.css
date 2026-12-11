@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/* Scrollbar custom (ronda 2): solo con JS, desktop y mouse. Donde no aplica queda la nativa. */
+@custom-variant scrollbar-custom (@media (scripting: enabled) and (min-width: 768px) and (hover: hover) and (pointer: fine));
+@media (scripting: enabled) and (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Tokens de docs/spec.md (§2 paleta, §3 tipografía, §6 easing). Breakpoints: los default de Tailwind ya coinciden con §4. */
 @theme {
   --color-tato-orange: #ff5a1f;
@@ -119,6 +130,30 @@
   letter-spacing: -0.02em;
   @media (width >= 768px) {
     font-size: calc(100cqi / 7.48 * 0.99);
+  }
+}
+
+/* El único degradé del spec, de hero a Propuesta, va de fondo de la sección (docs/decisiones.md). Curva
+   suave (lenta al principio y al final) para que no quede una franja marrón larga. En desktop arranca
+   transparente sobre el hero pineado: el titular se apaga en vez de quedar cortado. Sin pin (mobile o
+   reduced motion) el hero no está detrás, así que arranca del naranja. */
+@utility hero-fade {
+  --from: var(--color-tato-orange);
+  --to: var(--color-tato-black);
+  --h: 20svh;
+  padding-top: var(--h);
+  background: linear-gradient(
+    var(--from),
+    color-mix(in oklab, var(--from), var(--to) 12%) calc(var(--h) * 0.25),
+    color-mix(in oklab, var(--from), var(--to) 50%) calc(var(--h) * 0.5),
+    color-mix(in oklab, var(--from), var(--to) 88%) calc(var(--h) * 0.75),
+    var(--to) var(--h)
+  );
+  @media (width >= 768px) {
+    --h: 26svh;
+    @media (prefers-reduced-motion: no-preference) {
+      --from: transparent;
+    }
   }
 }
 

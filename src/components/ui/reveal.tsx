@@ -13,7 +13,8 @@ import {
 import { afterPaint } from "@/lib/defer";
 
 // Entradas de sección por clase, para que el contenido siga siendo server component:
-// .js-title (títulos), .js-fade (labels y textos), .js-cells > .js-cell (grillas), .js-words (manifiesto).
+// .js-title (títulos), .js-fade (labels y textos), .js-cells > .js-cell (grillas), .js-words (manifiesto),
+// .js-draw (íconos de trazo con pathLength=1, se dibujan al entrar).
 export function Reveal({
   children,
   className,
@@ -74,6 +75,17 @@ export function Reveal({
               ease: EASE.out,
               stagger: { each: 0.03, grid: "auto", from: "start" },
               scrollTrigger: once(group),
+            }),
+          );
+          // Íconos: cada trazo se dibuja escalonado, después del fade de su bloque.
+          q(".js-draw").forEach((icon) =>
+            gsap.from(icon.children, {
+              strokeDashoffset: 1,
+              duration: 1,
+              ease: "power2.inOut",
+              stagger: 0.15,
+              delay: 0.2,
+              scrollTrigger: once(icon, "top 85%"),
             }),
           );
           // Spec §6 manifiesto: cada palabra de 0.15 a 1 con scrub 0.5. Sin pin, el recorrido va

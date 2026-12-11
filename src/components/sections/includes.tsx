@@ -1,6 +1,5 @@
 import { ButtonWhatsApp } from "@/components/ui/button-whatsapp";
 import { GridLines } from "@/components/ui/grid-lines";
-import { ArrowIcon } from "@/components/ui/icons";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionLabel } from "@/components/ui/section-label";
 import { INCLUDES } from "@/content/sections";
@@ -14,7 +13,7 @@ export function Includes() {
       id="que-incluye"
       data-theme="orange"
       aria-labelledby="que-incluye-title"
-      className="relative bg-surface py-24 text-ink md:py-32 lg:py-40"
+      className="relative bg-surface pt-[calc(var(--header-h)+2rem)] pb-24 text-ink md:pb-32"
     >
       <GridLines />
       <Reveal className="relative">
@@ -36,7 +35,7 @@ export function Includes() {
               className="js-fade group/row relative overflow-hidden border-b border-rule"
             >
               <ServiceRow row={row} i={i} />
-              {/* Hover: el grafito entra desde la izquierda con la flecha (spec §7 ServiceRow). */}
+              {/* Hover: el grafito entra desde la izquierda. Sin flecha: las filas no son links (ronda 2). */}
               <ServiceRow
                 row={row}
                 i={i}
@@ -70,7 +69,11 @@ function ServiceRow({
   return (
     <div
       aria-hidden={hover}
-      className={cn("shell grid-page items-baseline py-5 md:py-7", className)}
+      // Última línea base: si la bajada ocupa 2 líneas crece hacia arriba y la fila no cambia de alto.
+      className={cn(
+        "shell grid-page items-baseline-last py-5 md:py-7",
+        className,
+      )}
     >
       <span className="col-span-4 font-mono text-label md:col-span-1">
         {String(i + 1).padStart(2, "0")}
@@ -84,12 +87,6 @@ function ServiceRow({
       <p className="col-span-4 mt-2 max-w-[40ch] text-body md:col-span-3 md:mt-0 lg:col-span-4">
         {row.text}
       </p>
-      <ArrowIcon
-        className={cn(
-          "hidden size-8 self-center justify-self-end lg:block",
-          !hover && "invisible",
-        )}
-      />
     </div>
   );
 }

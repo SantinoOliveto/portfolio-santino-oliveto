@@ -49,7 +49,7 @@ export function Hero() {
             });
           },
         });
-        // Labels, bajada y flecha después del titular: fade + y 12 px, 0.6 s expo.out.
+        // Bajada, label de scroll y flecha después del titular: fade + y 12 px, 0.6 s expo.out.
         gsap.fromTo(
           rest,
           { autoAlpha: 0, y: 12 },
@@ -126,11 +126,7 @@ export function Hero() {
       <GridLines tall className="js-hero-grid" />
 
       <div className="relative shell flex h-full flex-col pt-[calc(var(--header-h)+--spacing(6))] pb-6 md:pt-[calc(var(--header-h)+--spacing(8))] md:pb-12">
-        <p className="js-hero-in js-reveal font-mono text-label uppercase">
-          [ Landings deluxe para negocios de acá ]
-        </p>
-
-        {/* Mobile: la mascota llena el hueco entre el label y el titular y sigue el dedo o la inclinación. */}
+        {/* Mobile: la mascota llena el hueco entre el header y el titular y sigue el dedo o la inclinación. */}
         <div className="js-hero-mascot js-reveal flex min-h-0 flex-1 items-center justify-center py-6 md:hidden">
           <Mascot
             variant="color"
@@ -147,22 +143,23 @@ export function Hero() {
             Tu emprendimiento,
             <br /> tu página.
           </h1>
-        </div>
-
-        <div className="mt-6 grid-page items-end gap-y-6 md:mt-10">
-          <p className="js-hero-in js-reveal col-span-4 text-body-l md:order-2 md:col-span-3 lg:col-span-4 lg:col-start-5">
+          {/* Subtítulo pegado al titular y alineado con él (ronda 2). */}
+          <p className="js-hero-in js-reveal mt-4 text-body-l md:mt-6">
             Llamativa y accesible.
           </p>
+        </div>
+
+        <div className="mt-6 grid-page items-end md:mt-10">
           <p
             aria-hidden="true"
-            className="js-hero-in js-reveal col-span-2 font-mono text-label uppercase md:order-1 lg:col-span-4"
+            className="js-hero-in js-reveal col-span-2 font-mono text-label uppercase md:col-span-4 lg:col-span-6"
           >
             [ Scroll ]
           </p>
           <a
             href="#propuesta"
             aria-label="Seguir bajando"
-            className="js-hero-in js-reveal group/arrow relative col-span-2 size-(--text-display-xl) justify-self-end overflow-hidden md:order-3 md:col-span-3 lg:col-span-4"
+            className="js-hero-in js-reveal group/arrow relative col-span-2 size-(--text-display-xl) justify-self-end overflow-hidden md:col-span-4 lg:col-span-6"
           >
             {/* Hover: la flecha se va en diagonal y entra otra desde arriba a la izquierda. */}
             <ArrowDiagonalIcon

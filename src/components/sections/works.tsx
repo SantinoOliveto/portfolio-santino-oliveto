@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -15,39 +14,69 @@ import { ArrowIcon } from "@/components/ui/icons";
 import { Square } from "@/components/ui/nav-link";
 import {
   COUNT,
+  LOOP,
+  SLOTS,
   STEP,
   brightness,
+  clampAngle,
   facing,
   frontOf,
 } from "@/components/works/ring";
 import { RingCSS } from "@/components/works/ring-css";
-import { CARDS, PROJECTS, SHOTS_PER_PROJECT } from "@/content/projects";
+import { PROJECTS } from "@/content/projects";
 import { DUR, EASE, MOTION_OK, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 import { afterPaint } from "@/lib/defer";
-import { onIntro } from "@/lib/intro";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { asset, cn } from "@/lib/utils";
-
-const RingGL = dynamic(() => import("@/components/works/ring-gl"), {
-  ssr: false,
-});
+import { cn } from "@/lib/utils";
 
 const LERP = 0.08; // spec §6: inercia lerp 0.08
 const DESKTOP = "(min-width: 768px)";
-const GL_SRCS = CARDS.map((c) => asset(c.src(1280, "avif")));
+const HOVER = "(hover: hover) and (pointer: fine)";
+// Mini video de cada card: cuánto queda cada captura y cuánto dura el fundido a la siguiente (s).
+const HOLD = 1.6;
+const FADE = 0.5;
 const pad = (n: number) => String(n).padStart(2, "0");
 
-// Spec §9: WebGL solo con soporte, hardwareConcurrency ≥ 4 y sin saveData. Mobile y reduced motion van con el anillo CSS.
-function canWebGL() {
-  const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-  if (!matchMedia(`${DESKTOP} and ${MOTION_OK}`).matches) return false;
-  if ((nav.hardwareConcurrency ?? 0) < 4 || nav.connection?.saveData)
-    return false;
-  try {
-    return !!document.createElement("canvas").getContext("webgl2");
-  } catch {
-    return false;
-  }
+// Las capturas de una card se funden una tras otra con un zoom lento, y su tramo de la barra avanza.
+function buildPlayer(card: HTMLElement) {
+  const shots = gsap.utils.toArray<HTMLElement>(".js-shot", card);
+  const fills = gsap.utils.toArray<HTMLElement>(".js-fill", card);
+  const last = shots.length - 1;
+  const tl = gsap.timeline({ paused: true, repeat: -1 });
+  shots.forEach((shot, s) => {
+    const start = s * HOLD;
+    const end = start + HOLD;
+    tl.fromTo(
+      fills[s],
+      { scaleX: 0 },
+      { scaleX: 1, duration: HOLD, ease: "none" },
+      start,
+    ).fromTo(
+      shot,
+      { scale: 1 },
+      { scale: 1.06, duration: HOLD + FADE, ease: "none" },
+      Math.max(0, start - FADE),
+    );
+    if (s < last) {
+      // La siguiente entra por encima; la actual se esconde ya tapada.
+      tl.fromTo(
+        shots[s + 1],
+        { opacity: 0 },
+        { opacity: 1, duration: FADE, ease: "power1.inOut" },
+        end - FADE,
+      ).set(shot, { opacity: 0 }, end);
+    } else {
+      // Vuelta a la portada: queda lista debajo y la última se va.
+      tl.set(shots[0], { opacity: 1, scale: 1 }, end - FADE)
+        .to(
+          shot,
+          { opacity: 0, duration: FADE, ease: "power1.inOut" },
+          end - FADE,
+        )
+        .set(fills, { scaleX: 0 }, end);
+    }
+  });
+  return tl;
 }
 
 export function Works() {
@@ -56,17 +85,17 @@ export function Works() {
   const ring = useRef({ base: 0, offset: 0, angle: 0, dir: -1 });
   const drag = useRef({ x: 0, t: 0, v: 0, dist: 0, moved: false, degPerPx: 0 });
   const visible = useRef(false);
+  // Touch: corre el video de la card del frente mientras la sección está en pantalla (lo arma el setup).
+  const autoplay = useRef(() => {});
   const [front, setFront] = useState(0);
-  const [inView, setInView] = useState(false);
-  const [gl, setGl] = useState<"off" | "load" | "on">("off");
   const reduced = useReducedMotion();
-  const project = CARDS[front].project;
 
-  // Lleva el objetivo a la card más cercana y avanza `cards` (positivo = siguiente).
+  // Lleva el objetivo a la card más cercana y avanza `cards` (positivo = siguiente), sin pasar los topes.
   const settle = useCallback((cards = 0) => {
     const r = ring.current;
     r.offset =
-      Math.round((r.base + r.offset) / STEP) * STEP - r.base - cards * STEP;
+      clampAngle(Math.round((r.base + r.offset) / STEP) * STEP - cards * STEP) -
+      r.base;
   }, []);
 
   // Click en una card: si ya está al frente abre el proyecto; si no, la trae por el camino corto.
@@ -74,18 +103,13 @@ export function Works() {
     if (drag.current.moved) return;
     const r = ring.current;
     const target = r.base + r.offset;
-    if (i === frontOf(target)) {
-      window.open(
-        PROJECTS[CARDS[i].project].url,
-        "_blank",
-        "noopener,noreferrer",
-      );
+    if (i === frontOf(clampAngle(target))) {
+      window.open(PROJECTS[i].url, "_blank", "noopener,noreferrer");
       return;
     }
-    r.offset += ((((-i * STEP - target) % 360) + 540) % 360) - 180;
+    const d = -i * STEP - target;
+    r.offset += LOOP ? (((d % 360) + 540) % 360) - 180 : d;
   }, []);
-
-  const onReady = useCallback(() => setGl("on"), []);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -93,33 +117,14 @@ export function Works() {
     settle(e.key === "ArrowRight" ? 1 : -1);
   };
 
-  // Visibilidad: pausa el loop fuera de pantalla y precarga el WebGL a una pantalla de distancia (spec §9).
+  // Visibilidad: pausa el giro y el video fuera de pantalla.
   useEffect(() => {
-    const section = ref.current!;
     const io = new IntersectionObserver(([e]) => {
       visible.current = e.isIntersecting;
-      setInView(e.isIntersecting);
+      autoplay.current();
     });
-    io.observe(section);
-    let near: IntersectionObserver | undefined;
-    let off = () => {};
-    if (canWebGL()) {
-      near = new IntersectionObserver(
-        ([e]) => {
-          if (!e.isIntersecting) return;
-          setGl("load");
-          near!.disconnect();
-        },
-        { rootMargin: "100% 0px" },
-      );
-      // Recién después del loader: Three.js no compite con la carga del hero.
-      off = onIntro(() => near!.observe(section));
-    }
-    return () => {
-      io.disconnect();
-      near?.disconnect();
-      off();
-    };
+    io.observe(ref.current!);
+    return () => io.disconnect();
   }, []);
 
   // Drag / swipe horizontal. El scroll vertical sigue siendo del navegador (touch-action: pan-y).
@@ -161,7 +166,7 @@ export function Works() {
         moved: false,
       });
       // Arrastrar el ancho de una card la mueve un lugar.
-      const card = matchMedia(DESKTOP).matches ? 0.42 : 0.72;
+      const card = matchMedia(DESKTOP).matches ? 0.5 : 0.8;
       d.degPerPx = STEP / (innerWidth * card);
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", end);
@@ -198,6 +203,7 @@ export function Works() {
           cards[f].dataset.front = "true";
           last = f;
           setFront(f);
+          autoplay.current();
         };
 
         const mm = gsap.matchMedia();
@@ -206,7 +212,7 @@ export function Works() {
 
           const tick = () => {
             if (!visible.current) return;
-            const d = r.base + r.offset - r.angle;
+            const d = clampAngle(r.base + r.offset) - r.angle;
             if (Math.abs(d) < 0.01) {
               if (d === 0) return;
               r.angle += d;
@@ -221,13 +227,13 @@ export function Works() {
           };
           gsap.ticker.add(tick);
 
-          // Spec §6: sección pineada; el scroll da la vuelta completa al anillo y frena en cada card.
-          if (motion && desktop) {
+          // Spec §6: sección pineada; el scroll recorre las cards (una pantalla por proyecto) y frena en cada una.
+          if (motion && desktop && COUNT > 1) {
             ScrollTrigger.create({
               trigger: section,
               pin: true,
               start: "top top",
-              end: "+=200%",
+              end: `+=${(COUNT - 1) * 100}%`,
               // El header y el flotante crean sus triggers antes: este se calcula primero para que cuenten el espacio del pin.
               refreshPriority: 1,
               snap: {
@@ -251,8 +257,40 @@ export function Works() {
           };
         });
 
+        // Video de las cards. Reduced motion: queda la portada fija.
+        mm.add({ motion: MOTION_OK, fine: HOVER }, (ctx) => {
+          const { motion, fine } = ctx.conditions!;
+          if (!motion) return;
+          const players = cards.map(buildPlayer);
+          if (fine) {
+            // Mouse: corre mientras el cursor está encima y se pausa al salir.
+            const handlers = players.map((tl) => [
+              () => tl.play(),
+              () => tl.pause(),
+            ]);
+            cards.forEach((card, i) => {
+              card.addEventListener("pointerenter", handlers[i][0]);
+              card.addEventListener("pointerleave", handlers[i][1]);
+            });
+            return () =>
+              cards.forEach((card, i) => {
+                card.removeEventListener("pointerenter", handlers[i][0]);
+                card.removeEventListener("pointerleave", handlers[i][1]);
+              });
+          }
+          // Touch: solo la del frente y con la sección en pantalla; las demás vuelven a la portada.
+          autoplay.current = () =>
+            players.forEach((tl, i) =>
+              i === last && visible.current ? tl.play() : tl.pause(0),
+            );
+          autoplay.current();
+          return () => {
+            autoplay.current = () => {};
+          };
+        });
+
         // Spec §7 ProjectCarousel: tilt solo con mouse y solo en la card del frente (anillo CSS).
-        mm.add(`${MOTION_OK} and (hover: hover) and (pointer: fine)`, () => {
+        mm.add(`${MOTION_OK} and ${HOVER}`, () => {
           const stage = section.querySelector<HTMLElement>(".js-stage")!;
           let tilted: HTMLElement | null = null;
           const to = (el: HTMLElement, x: number, y: number) =>
@@ -298,13 +336,13 @@ export function Works() {
         gsap.utils.toArray<HTMLElement>(s, ref.current),
       );
       const prev = shown.current;
-      if (prev === project) {
+      if (prev === front) {
         groups.forEach((g) =>
-          gsap.set(g, { y: 0, yPercent: (i) => (i === project ? 0 : 110) }),
+          gsap.set(g, { y: 0, yPercent: (i) => (i === front ? 0 : 110) }),
         );
         return;
       }
-      shown.current = project;
+      shown.current = front;
       const from = ring.current.dir < 0 ? 110 : -110; // hacia adelante entra desde abajo
       const duration = reduced ? 0 : 0.5;
       groups.forEach((g) => {
@@ -315,16 +353,14 @@ export function Works() {
           overwrite: true,
         });
         gsap.fromTo(
-          g[project],
+          g[front],
           { yPercent: from },
           { yPercent: 0, duration, ease: EASE.out, overwrite: true },
         );
       });
     },
-    { dependencies: [project], scope: ref },
+    { dependencies: [front], scope: ref },
   );
-
-  const card = CARDS[front];
 
   return (
     <section
@@ -358,54 +394,29 @@ export function Works() {
         aria-roledescription="carrusel"
         aria-label="Trabajos, girá para ver más"
         onKeyDown={onKey}
-        className="flex flex-1 flex-col"
+        // Radio de un anillo de SLOTS cards (ring.ts): con pocos proyectos ocupan un arco y las vecinas asoman.
+        // Mobile (ronda 2): card vertical 390:844 de ~80% del alto, con el nombre superpuesto (misma celda de grilla).
+        className="mt-6 grid flex-1 [--card-h:calc(var(--card-w)*844/390)] [--card-w:min(80vw,calc(80svh*390/844))] [--ring-r:calc((var(--card-w)+1.25rem)*var(--slots)/6.2832)] [--tilt:6deg] md:mt-0 md:flex md:flex-col md:[--card-h:calc(var(--card-w)*0.625)] md:[--card-w:min(56vw,74svh)] md:[--tilt:7deg] md:portrait:[--card-w:min(80vw,48svh)] md:[@media(max-height:800px)]:[--card-w:min(56vw,62svh)]"
+        style={{ "--slots": SLOTS } as CSSProperties}
       >
-        <div
-          className="js-stage relative h-[100vw] max-h-[36rem] cursor-grab touch-pan-y select-none [--card-h:calc(var(--card-w)*0.625)] [--card-w:min(72vw,26rem)] [--ring-r:calc((var(--card-w)+1.25rem)*var(--count)/6.2832)] [--tilt:16deg] active:cursor-grabbing md:h-auto md:max-h-none md:flex-1 md:[--card-w:min(42vw,64svh)] md:[--tilt:7deg]"
-          style={{ "--count": COUNT } as CSSProperties}
-        >
-          <RingCSS
-            onPick={pick}
-            className={gl === "on" ? "invisible opacity-0" : undefined}
-          />
-          {gl !== "off" && (
-            <div
-              className={cn(
-                "absolute inset-0 transition-opacity duration-700",
-                gl === "on" ? "opacity-100" : "opacity-0",
-              )}
-            >
-              <RingGL
-                srcs={GL_SRCS}
-                ring={ring}
-                running={inView}
-                onReady={onReady}
-                onPick={pick}
-              />
-            </div>
-          )}
+        <div className="js-stage relative h-(--card-h) cursor-grab touch-pan-y select-none [grid-area:1/1] active:cursor-grabbing md:h-auto md:flex-1">
+          <RingCSS onPick={pick} />
         </div>
 
-        {/* Progreso: 5 + 5, una por captura (spec §8). */}
-        <div aria-hidden="true" className="relative shell mt-4 flex gap-4">
-          {PROJECTS.map((p, pi) => (
-            <span key={p.slug} className="flex gap-1.5">
-              {p.shots.map((_, si) => (
-                <Square
-                  key={si}
-                  active={front === pi * SHOTS_PER_PROJECT + si}
-                />
-              ))}
-            </span>
+        {/* Progreso: un punto por proyecto. */}
+        <div aria-hidden="true" className="relative shell mt-4 flex gap-1.5">
+          {PROJECTS.map((p, i) => (
+            <Square key={p.slug} active={front === i} />
           ))}
         </div>
 
-        <div className="relative shell mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <Roll>
+        <div className="contents md:relative md:shell md:mt-6 md:flex md:flex-row md:items-end md:justify-between">
+          {/* Mobile: encima de la card del frente; los toques pasan al escenario (drag y click). */}
+          <Roll className="pointer-events-none z-10 mx-auto mb-9 w-(--card-w) self-end px-4 [grid-area:1/1] md:pointer-events-auto md:mx-0 md:mb-0 md:w-auto md:px-0">
             {PROJECTS.map((p, i) => (
               <div
                 key={p.slug}
-                aria-hidden={i !== project}
+                aria-hidden={i !== front}
                 className="js-work-name"
                 style={hiddenUnless(i)}
               >
@@ -415,14 +426,19 @@ export function Works() {
                 </h3>
                 <p className="mt-2 font-mono text-label text-tato-ash uppercase">
                   {p.sector}
+                  {p.status && ` · ${p.status}`}
+                </p>
+                {/* Va en el mismo bloque que el nombre: rota con el mismo roll. */}
+                <p className="mt-3 line-clamp-2 max-w-[44ch] text-body">
+                  {p.description}
                 </p>
               </div>
             ))}
           </Roll>
 
-          <div className="flex gap-2">
+          <div className="relative mt-6 flex gap-2 max-md:shell md:mt-0">
             <ButtonLink
-              href={PROJECTS[project].url}
+              href={PROJECTS[front].url}
               label="Ver en vivo"
               diagonal
               className="flex-1 md:flex-none"
@@ -434,7 +450,7 @@ export function Works() {
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {`${PROJECTS[project].name}: ${card.alt}, captura ${card.n} de ${SHOTS_PER_PROJECT}`}
+        {`Proyecto ${front + 1} de ${COUNT}: ${PROJECTS[front].name}`}
       </p>
     </section>
   );
@@ -445,9 +461,20 @@ const hiddenUnless = (i: number) =>
   i ? ({ transform: "translateY(110%)" } as CSSProperties) : undefined;
 
 // Apila los hijos en la misma celda: el alto es el del más alto y el roll queda enmascarado.
-function Roll({ children }: { children: React.ReactNode }) {
+function Roll({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="line-mask grid overflow-hidden *:[grid-area:1/1]">
+    <div
+      className={cn(
+        "line-mask grid overflow-hidden *:[grid-area:1/1]",
+        className,
+      )}
+    >
       {children}
     </div>
   );

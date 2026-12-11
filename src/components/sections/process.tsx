@@ -97,7 +97,7 @@ export function Process() {
       id="proceso"
       data-theme="black"
       aria-labelledby="proceso-title"
-      className="group/proc relative flex flex-col overflow-x-clip bg-surface py-24 text-ink data-pinned:h-svh data-pinned:pt-[calc(var(--header-h)+2rem)] data-pinned:pb-12 md:py-32"
+      className="group/proc relative flex flex-col overflow-x-clip bg-surface pt-[calc(var(--header-h)+2rem)] pb-24 text-ink data-pinned:h-svh data-pinned:pb-12 md:pb-32"
     >
       <GridLines />
       <Reveal className="relative shell">

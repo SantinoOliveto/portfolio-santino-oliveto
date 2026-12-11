@@ -3,7 +3,7 @@ import { CurtainGate } from "@/components/ui/curtain-gate";
 import { GridLines } from "@/components/ui/grid-lines";
 import { ArrowIcon } from "@/components/ui/icons";
 import { SIGNATURE } from "@/content/about";
-import { EMAIL, INSTAGRAM_URL, NEW_TAB } from "@/content/site";
+import { EMAIL } from "@/content/site";
 
 const LINK = "link-underline font-mono text-label uppercase";
 
@@ -23,17 +23,7 @@ export function Footer() {
           variant="mono"
           className="col-span-2 aspect-square w-20 md:col-span-2 md:w-28"
         />
-        <ul className="col-span-2 flex flex-col items-start gap-3 md:col-span-3 lg:col-span-4 lg:col-start-7">
-          <li>
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={LINK}
-            >
-              Instagram ↗<span className="sr-only"> {NEW_TAB}</span>
-            </a>
-          </li>
+        <ul className="col-span-full flex flex-col items-start gap-3 md:col-span-3 lg:col-span-4 lg:col-start-7">
           <li>
             <a href={`mailto:${EMAIL}`} className={LINK}>
               {EMAIL}
@@ -42,7 +32,8 @@ export function Footer() {
         </ul>
         <a
           href="#main" // ver el logo del header
-          className={`${LINK} col-span-full justify-self-start md:col-span-3 md:justify-self-end lg:col-span-2`}
+          // self-start: estirado por la grilla, el subrayado quedaba al fondo de la fila.
+          className={`${LINK} col-span-full self-start justify-self-start md:col-span-3 md:justify-self-end lg:col-span-2`}
         >
           Volver arriba
           <ArrowIcon className="ml-2 inline size-3 -translate-y-px -rotate-90" />
@@ -56,9 +47,9 @@ export function Footer() {
       {/* Wordmark gigante cortado por el borde de abajo. */}
       <div
         aria-hidden="true"
-        className="@container pointer-events-none relative mt-12"
+        className="@container pointer-events-none relative mt-20 md:mt-28"
       >
-        <p className="shell h-[min(0.62em,calc(100svh-24rem))] font-display text-[calc((100cqi-2*var(--margin))/1.71)] leading-[0.8] uppercase">
+        <p className="shell h-[min(0.62em,calc(100svh-28rem))] font-display text-[calc((100cqi-2*var(--margin))/1.71)] leading-[0.8] uppercase">
           Tato
         </p>
       </div>

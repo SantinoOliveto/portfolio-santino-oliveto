@@ -2,7 +2,7 @@
 export const ABOUT_TITLE = "El de atrás del muñeco";
 
 export const ABOUT_BIO =
-  "Soy Santino, técnico en Programación de Computadoras (UNLZ). Hago páginas web para negocios, con foco en el frontend: lo que ve tu cliente. Uso IA (Claude) para entregar más rápido sin resignar calidad. Tato pone la cara; yo, las horas.";
+  "Me llamo Santino, soy técnico en Programación de Computadoras (UNLZ) con un enfoque principal al Desarrollo Frontend y futuro aspirante a Diseñador Gráfico. Hago páginas web y softwares a medida para negocios.";
 
 export const SIGNATURE = "Tato, by Santino Oliveto";
 

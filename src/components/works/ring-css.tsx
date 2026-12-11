@@ -1,36 +1,35 @@
-import { CARDS } from "@/content/projects";
+import { PROJECTS, mobileShotSrc, shotSrc } from "@/content/projects";
 import { asset, cn } from "@/lib/utils";
-import { STEP, TILT, brightness, facing } from "./ring";
+import { LOOP, STEP, TILT, brightness, facing } from "./ring";
 
-// Anillo 3D con cards DOM (perspective + rotateY). Mobile, desktop sin WebGL y placeholder mientras carga el WebGL.
-// Works lo gira escribiendo el transform de .js-ring y la opacidad de cada .js-card-dim.
+const SIZES = "56vw";
+// Mobile: card vertical con las capturas de la versión celu de cada demo (ronda 2).
+const MOBILE = "(max-width: 767px)";
+const mobileSet = (slug: string, n: number, ext: "avif" | "webp") =>
+  `${asset(mobileShotSrc(slug, n, 480, ext))} 480w, ${asset(mobileShotSrc(slug, n, 720, ext))} 720w`;
+
+// Anillo 3D con cards DOM (perspective + rotateY), una por proyecto. Works lo gira escribiendo el
+// transform de .js-ring y la opacidad de cada .js-card-dim, y pasa las capturas de cada card (.js-shot)
+// como un mini video con su barra de progreso (.js-fill).
 // Decorativo para lectores de pantalla: la navegación accesible son los botones y el aria-live de Works.
-export function RingCSS({
-  onPick,
-  className,
-}: {
-  onPick: (i: number) => void;
-  className?: string;
-}) {
+export function RingCSS({ onPick }: { onPick: (i: number) => void }) {
   return (
     <div
       aria-hidden="true"
-      className={cn(
-        "absolute inset-0 grid place-items-center transition-[opacity,visibility] duration-700 [perspective:1000px] md:[perspective:1500px]",
-        className,
-      )}
+      className="absolute inset-0 grid place-items-center [perspective:1000px] md:[perspective:1500px]"
     >
       <div
         className="transform-3d"
         style={{
-          // Sube el anillo la mitad de lo que la inclinación baja el frente: queda centrado en el escenario.
-          transform: `translateY(calc(var(--ring-r) * sin(var(--tilt, ${TILT}deg)) * -0.5)) translateZ(calc(var(--ring-r) * -1)) rotateX(calc(var(--tilt, ${TILT}deg) * -1))`,
+          // Compensa lo que la inclinación baja el frente: el anillo cerrado sube la mitad (queda centrado
+          // entero); el arco sube todo, así la card del frente queda en el medio del escenario.
+          transform: `translateY(calc(var(--ring-r) * sin(var(--tilt, ${TILT}deg)) * ${LOOP ? -0.5 : -1})) translateZ(calc(var(--ring-r) * -1)) rotateX(calc(var(--tilt, ${TILT}deg) * -1))`,
         }}
       >
         <div className="js-ring relative h-(--card-h) w-(--card-w) transform-3d">
-          {CARDS.map((card, i) => (
+          {PROJECTS.map((project, i) => (
             <div
-              key={i}
+              key={project.slug}
               data-front={i === 0}
               data-cursor="ver"
               onClick={() => onPick(i)}
@@ -41,29 +40,60 @@ export function RingCSS({
             >
               {/* Capa aparte para el tilt con mouse: el transform de la card es el del anillo. */}
               <div className="js-tilt absolute inset-0 overflow-hidden bg-tato-graphite">
-                <picture>
-                  <source
-                    type="image/avif"
-                    srcSet={`${asset(card.src(800, "avif"))} 800w, ${asset(card.src(1280, "avif"))} 1280w`}
-                    sizes="(min-width: 768px) 42vw, 72vw"
-                  />
-                  <img
-                    src={asset(card.src(800, "webp"))}
-                    srcSet={`${asset(card.src(800, "webp"))} 800w, ${asset(card.src(1280, "webp"))} 1280w`}
-                    sizes="(min-width: 768px) 42vw, 72vw"
-                    alt=""
-                    width={800}
-                    height={500}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                    className="size-full object-cover transition-transform duration-700 ease-out-expo group-hover/card:group-data-[front=true]/card:scale-105"
-                  />
-                </picture>
+                {project.shots.map((_, s) => (
+                  <picture key={s}>
+                    <source
+                      media={MOBILE}
+                      type="image/avif"
+                      srcSet={mobileSet(project.slug, s + 1, "avif")}
+                      sizes="80vw"
+                    />
+                    <source
+                      media={MOBILE}
+                      type="image/webp"
+                      srcSet={mobileSet(project.slug, s + 1, "webp")}
+                      sizes="80vw"
+                    />
+                    <source
+                      type="image/avif"
+                      srcSet={`${asset(shotSrc(project.slug, s + 1, 800, "avif"))} 800w, ${asset(shotSrc(project.slug, s + 1, 1280, "avif"))} 1280w`}
+                      sizes={SIZES}
+                    />
+                    <img
+                      src={asset(shotSrc(project.slug, s + 1, 800, "webp"))}
+                      srcSet={`${asset(shotSrc(project.slug, s + 1, 800, "webp"))} 800w, ${asset(shotSrc(project.slug, s + 1, 1280, "webp"))} 1280w`}
+                      sizes={SIZES}
+                      alt=""
+                      width={800}
+                      height={500}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      // Antes de hidratar solo se ve la portada; después las pasa Works.
+                      className={cn(
+                        "js-shot absolute inset-0 size-full object-cover",
+                        s && "opacity-0",
+                      )}
+                    />
+                  </picture>
+                ))}
+                {/* Mobile: el nombre va superpuesto abajo de la card; el degradé lo hace legible. */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-tato-black from-35% via-tato-black/85 to-transparent md:hidden" />
                 <div
                   className="js-card-dim pointer-events-none absolute inset-0 bg-tato-black"
                   style={{ opacity: 1 - brightness(facing(i, 0)) }}
                 />
+                {/* Progreso del video: un tramo por captura, como en las historias. */}
+                <div className="pointer-events-none absolute inset-x-3 bottom-3 flex gap-1 md:inset-x-4 md:bottom-4">
+                  {project.shots.map((_, s) => (
+                    <span
+                      key={s}
+                      className="h-0.5 flex-1 overflow-hidden bg-tato-cream/30"
+                    >
+                      <span className="js-fill block size-full origin-left scale-x-0 bg-tato-cream" />
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           ))}

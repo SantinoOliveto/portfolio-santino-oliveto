@@ -1,10 +1,14 @@
 // Proyectos del anillo de trabajos. Las capturas salen de scripts/capture-projects.js + npm run shots
-// y viven en public/trabajos/<slug>/<n>-<ancho>.{avif,webp} (n = 1..5, la 5 es la versión mobile).
+// y viven en public/trabajos/<slug>/<n>-<ancho>.{avif,webp}, una por cada alt de `shots` y en ese orden.
+// En mobile la card es vertical y usa m<n>-<ancho>: misma cantidad que `shots` (mobileSections del script).
+// Cada proyecto es una card del anillo de Trabajos: sumar uno acá alcanza, el anillo se arma solo.
 
 export type Project = {
   slug: string;
   name: string;
   sector: string;
+  description: string; // máx. 2 líneas en Trabajos (se corta con "…" si se pasa)
+  status: string; // texto libre, va al lado del rubro: "Detailing automotor · Demo"
   url: string;
   shots: string[]; // alt de cada captura, en orden
 };
@@ -15,6 +19,11 @@ export const PROJECTS: Project[] = [
     name: "Lúcido Detailing",
     // TODO: confirmar rubro.
     sector: "Detailing automotor",
+    // TODO: descripción final (texto cuerpo, máx. 2 líneas).
+    description:
+      "Landing page para una marca ficticia de detailing automotor. Incluye modelo y animaciones 3D.",
+    // TODO: estado final (texto libre, se ve al lado del rubro).
+    status: "Demo",
     url: "https://lucido-detailing-demo.santinooliveto1.workers.dev/",
     shots: [
       "Portada",
@@ -27,9 +36,14 @@ export const PROJECTS: Project[] = [
   {
     slug: "bar-bandas",
     // Demo genérica: nombre del spec, no el de la marca ficticia de la captura.
-    name: "Bar de bandas",
+    name: "Whiskey Bar",
     // TODO: confirmar rubro.
     sector: "Bar con música en vivo",
+    // TODO: descripción final (texto cuerpo, máx. 2 líneas).
+    description:
+      "Landing page para Whiskey Bar. Incluye agenda de bandas, carta y galería.",
+    // TODO: estado final (texto libre, se ve al lado del rubro).
+    status: "Demo",
     url: "https://demo-bar-bandas.santinooliveto1.workers.dev/",
     shots: [
       "Portada",
@@ -41,15 +55,18 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export const SHOTS_PER_PROJECT = 5;
+// Ruta de la captura n (desde 1) de un proyecto.
+// Captura vertical de la card en celu (390:844).
+export const mobileShotSrc = (
+  slug: string,
+  n: number,
+  width: 480 | 720,
+  ext: "avif" | "webp",
+) => `/trabajos/${slug}/m${n}-${width}.${ext}`;
 
-// Una entrada por card del anillo, aplanada en orden.
-export const CARDS = PROJECTS.flatMap((p, project) =>
-  p.shots.map((alt, i) => ({
-    project,
-    alt,
-    n: i + 1,
-    src: (width: 800 | 1280, ext: "avif" | "webp") =>
-      `/trabajos/${p.slug}/${i + 1}-${width}.${ext}`,
-  })),
-);
+export const shotSrc = (
+  slug: string,
+  n: number,
+  width: 800 | 1280,
+  ext: "avif" | "webp",
+) => `/trabajos/${slug}/${n}-${width}.${ext}`;

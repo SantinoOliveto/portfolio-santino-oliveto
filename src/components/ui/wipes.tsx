@@ -7,11 +7,12 @@ import { MOTION_OK, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 // en el primer 40% de pantalla. El borde del color nuevo arranca abajo y alcanza al de la sección
 // al final; debajo se ve el envoltorio [data-wipe], pintado con el color de la sección anterior.
 // Va al final de la página: se crea después de los pines para medir bien.
+// Solo desktop (ronda 1): en mobile repintar el clip-path de una sección entera en cada frame corta el scroll.
 export function SectionWipes() {
   useGSAP((ctx) =>
     afterPaint(ctx, () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
+      mm.add(`${MOTION_OK} and (min-width: 768px)`, () => {
         const lag = gsap.parseEase("power3.in");
         const sections = [
           ...document.querySelectorAll<HTMLElement>("[data-wipe]"),
