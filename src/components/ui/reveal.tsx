@@ -77,15 +77,14 @@ export function Reveal({
               scrollTrigger: once(group),
             }),
           );
-          // Íconos: cada trazo se dibuja escalonado, después del fade de su bloque.
+          // Íconos: se dibujan de una al entrar, ~0,6 s en total y una sola vez (retoques finales).
           q(".js-draw").forEach((icon) =>
             gsap.from(icon.children, {
               strokeDashoffset: 1,
-              duration: 1,
-              ease: "power2.inOut",
-              stagger: 0.15,
-              delay: 0.2,
-              scrollTrigger: once(icon, "top 85%"),
+              duration: 0.5,
+              ease: EASE.out,
+              stagger: 0.1,
+              scrollTrigger: once(icon, "top 90%"),
             }),
           );
           // Spec §6 manifiesto: cada palabra de 0.15 a 1 con scrub 0.5. Sin pin, el recorrido va

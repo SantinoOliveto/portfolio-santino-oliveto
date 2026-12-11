@@ -191,3 +191,7 @@ Referencias por número a los hallazgos de `docs/auditoria.md`.
 5. **Foco después del menú mobile (#9).** Al elegir una sección, el foco pasa a esa sección (`tabindex="-1"`, sin anillo) en vez de volver al botón del menú.
 6. **Footer de pantalla completa (pregunta 9, opción A).** `min-h-svh` con el wordmark empujado abajo: la cortina tapa todo y ya no queda la franja del CTA (56 px en desktop, 276 en mobile).
 7. **HABLEMOS en mobile (pregunta 8, opción A).** El tamaño sale del ancho: `(100vw − 2 márgenes) / 3.85` (la palabra mide 3.81 em en Anton). Llena el ancho de margen a margen. Desde md queda el `clamp` de antes.
+
+## 2026-12-11 · Retoques finales antes de producción
+
+1. **Íconos de los pilares de Propuesta.** Se dibujan de una al entrar en pantalla (`top 90%`), una sola vez: 0,5 s por trazo con 0,1 s de escalonado, ~0,6 s en total. Antes tardaban 1,5 s (1 s por trazo + 0,2 s de demora), y al scrollear parecían atados al progreso.
