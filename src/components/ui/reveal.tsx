@@ -49,7 +49,7 @@ export function Reveal({
               autoSplit: true,
               onSplit: (self) =>
                 gsap.from(self.lines, {
-                  yPercent: 110,
+                  yPercent: 140, // 110 deja asomar las tildes dentro de la máscara (auditoría #21)
                   duration: DUR.slow,
                   ease: EASE.text,
                   stagger: 0.06,

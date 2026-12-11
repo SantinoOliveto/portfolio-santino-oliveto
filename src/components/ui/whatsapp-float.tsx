@@ -3,10 +3,18 @@
 import { useRef } from "react";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { NEW_TAB, WHATSAPP_URL } from "@/content/site";
-import { DUR, EASE, REDUCED_MOTION, gsap, useGSAP } from "@/lib/gsap";
+import {
+  DUR,
+  EASE,
+  REDUCED_MOTION,
+  ScrollTrigger,
+  gsap,
+  useGSAP,
+} from "@/lib/gsap";
 import { watchSections } from "@/lib/sections";
 
-// Spec §7/§8: flotante solo en mobile, oculto en el hero y en el CTA final.
+// Spec §7/§8: flotante solo en mobile, oculto en el hero y en el CTA final. También mientras se ve
+// cualquier parte de Trabajos (auditoría, pregunta 2): tapaba la flecha "Siguiente" del carrusel.
 const HIDDEN_IN = new Set(["inicio", "contacto"]);
 
 export function WhatsAppFloat() {
@@ -19,7 +27,22 @@ export function WhatsAppFloat() {
       const { mobile, reduce } = ctx.conditions!;
       if (!mobile) return;
       let visible = false;
+      let hiddenHere = true;
+      let inWorks = false;
       gsap.set(el, { autoAlpha: 0, scale: reduce ? 1 : 0.6 });
+
+      const toggle = () => {
+        const show = !hiddenHere && !inWorks;
+        if (show === visible) return;
+        visible = show;
+        gsap.to(el, {
+          autoAlpha: show ? 1 : 0,
+          scale: show || reduce ? 1 : 0.6,
+          duration: reduce ? DUR.fast : DUR.base,
+          ease: EASE.out,
+          overwrite: true,
+        });
+      };
 
       watchSections(
         () => {
@@ -29,18 +52,19 @@ export function WhatsAppFloat() {
         (section) => {
           // Toma el tema de la sección de abajo: invertido sobre naranja, primario sobre negro.
           el.dataset.theme = section.dataset.theme;
-          const show = !HIDDEN_IN.has(section.id);
-          if (show === visible) return;
-          visible = show;
-          gsap.to(el, {
-            autoAlpha: show ? 1 : 0,
-            scale: show || reduce ? 1 : 0.6,
-            duration: reduce ? DUR.fast : DUR.base,
-            ease: EASE.out,
-            overwrite: true,
-          });
+          hiddenHere = HIDDEN_IN.has(section.id);
+          toggle();
         },
       );
+      ScrollTrigger.create({
+        trigger: document.getElementById("trabajos"),
+        start: "top bottom",
+        end: "bottom top",
+        onToggle: (self) => {
+          inWorks = self.isActive;
+          toggle();
+        },
+      });
     });
   });
 

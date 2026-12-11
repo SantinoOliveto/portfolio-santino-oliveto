@@ -236,12 +236,8 @@ export function Works() {
               end: `+=${(COUNT - 1) * 100}%`,
               // El header y el flotante crean sus triggers antes: este se calcula primero para que cuenten el espacio del pin.
               refreshPriority: 1,
-              snap: {
-                snapTo: 1 / (COUNT - 1),
-                duration: { min: 0.3, max: 0.8 },
-                delay: 0.08,
-                ease: "power3.inOut",
-              },
+              // Frena en cada proyecto con el snap global (data-snap-steps, lenis.tsx): un snap propio acá
+              // peleaba con la inercia de Lenis y deshacía una rueda (auditoría).
               onUpdate: (self) => {
                 r.base = -self.progress * STEP * (COUNT - 1);
               },
@@ -367,6 +363,7 @@ export function Works() {
       ref={ref}
       id="trabajos"
       data-theme="black"
+      data-snap-steps={COUNT - 1}
       aria-labelledby="trabajos-title"
       className="relative z-10 flex flex-col overflow-hidden bg-surface pt-[calc(var(--header-h)+1.5rem)] pb-8 text-ink md:h-svh md:pb-10"
     >

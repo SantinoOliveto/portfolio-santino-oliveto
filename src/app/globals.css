@@ -126,7 +126,7 @@
    7.48em = "TU EMPRENDIMIENTO," y 6.44em = "EMPRENDIMIENTO," en Anton con tracking -0.02em. Necesita un ancestro @container. */
 @utility text-hero {
   font-size: calc(100cqi / 6.44 * 0.99);
-  line-height: 0.9; /* 0.85 del spec hace chocar la tilde de PÁGINA con la línea de arriba */
+  line-height: 0.95; /* con 0.85 del spec (y 0.9) la tilde de PÁGINA toca la M de arriba (auditoría #18) */
   letter-spacing: -0.02em;
   @media (width >= 768px) {
     font-size: calc(100cqi / 7.48 * 0.99);
@@ -237,6 +237,22 @@
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
+    }
+  }
+
+  /* Snap en mobile (auditoría, pregunta 1 C): nativo y de proximidad, sin Lenis ni JS. En desktop lo
+     hace un ScrollTrigger (lenis.tsx); con reduced motion no hay snap. Propuesta encaja en su contenido,
+     debajo del degradé, como en desktop. */
+  @media (width < 768px) and (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-snap-type: y proximity;
+    }
+    main section[data-theme]:not(:has([data-snap-at])),
+    [data-snap-at] {
+      scroll-snap-align: start;
+    }
+    [data-snap-at] {
+      scroll-margin-top: calc(var(--header-h) + 2rem);
     }
   }
 

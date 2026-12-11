@@ -33,7 +33,7 @@ export function Hero() {
 
       // La entrada arranca cuando el loader suelta la pantalla (o enseguida si se salteó).
       const intro = () => {
-        // Spec §6: líneas desde yPercent 110 dentro de máscara, 1 s power4.out, stagger 0.08.
+        // Spec §6: líneas desde abajo dentro de máscara, 1 s power4.out, stagger 0.08.
         SplitText.create(title, {
           type: "lines",
           mask: "lines",
@@ -42,7 +42,7 @@ export function Hero() {
           onSplit: (self) => {
             gsap.set(title, { autoAlpha: 1 });
             return gsap.from(self.lines, {
-              yPercent: 110,
+              yPercent: 140, // 110 deja asomar las tildes dentro de la máscara (auditoría #21)
               duration: 1,
               ease: EASE.text,
               stagger: 0.08,
@@ -97,6 +97,10 @@ export function Hero() {
               pin: true,
               pinSpacing: false,
               scrub: 0.6,
+              // Sin pinSpacing, al terminar el pin el hero queda debajo de Propuesta y se transparentaba
+              // por el final del degradé (auditoría #5): pasado el pin se esconde.
+              onLeave: () => gsap.set(hero, { autoAlpha: 0 }),
+              onEnterBack: () => gsap.set(hero, { autoAlpha: 1 }),
             },
           })
           .to(
@@ -110,6 +114,8 @@ export function Hero() {
             0,
           )
           .to(grid, { yPercent: -5, ease: "none" }, 0);
+        // Si se pasa a mobile con el hero escondido, vuelve a verse.
+        return () => gsap.set(hero, { clearProps: "opacity,visibility" });
       });
     },
     { scope: ref },

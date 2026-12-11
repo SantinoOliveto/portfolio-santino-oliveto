@@ -5,6 +5,7 @@ import { ButtonWhatsApp } from "@/components/ui/button-whatsapp";
 import { Square } from "@/components/ui/nav-link";
 import { EMAIL, NAV } from "@/content/site";
 import { DUR, EASE, SplitText, gsap, useGSAP } from "@/lib/gsap";
+import { goTo } from "@/lib/lenis";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const CLOSED = "inset(0% 0% 100% 0%)";
@@ -117,7 +118,10 @@ export function MenuMobile({ open, onClose, active }: Props) {
   const go = (e: MouseEvent, id: string) => {
     e.preventDefault();
     onClose();
-    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+    requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (el) goTo(el);
+    });
   };
 
   return (

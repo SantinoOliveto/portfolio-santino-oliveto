@@ -21,10 +21,10 @@ Cambios al spec (`docs/spec.md`) acordados durante la implementación, con fecha
 
 - El spec dice "flecha gigante a la derecha" sin dirección. Va en diagonal ↘, como link a la sección siguiente.
 
-## 2026-12-10 · Interlineado del titular del hero: 0.9
+## 2026-12-10 · Interlineado del titular del hero: 0.95
 
 - **Antes:** 0.85 (token `display-xxl`).
-- **Ahora:** 0.9 solo en `text-hero`.
+- **Ahora:** 0.95 solo en `text-hero` (era 0.9; la auditoría, punto 18, mostró que con 0.9 la tilde todavía tocaba la M a 1440).
 - **Motivo:** con 0.85 la tilde de "PÁGINA" toca la línea de arriba (revisado a 1440 px). El spec pide revisar el kerning de Anton en cada titular y que nada choque.
 
 ## 2026-12-10 · Mascota grande en el hero mobile
@@ -153,6 +153,22 @@ Capturas en `docs/feedback/ronda1/`.
 4. **Qué incluye.** Sin flecha en el hover (las filas no son links); el barrido grafito queda.
 5. **Footer.** "Volver arriba" con `self-start`: estirado por la grilla, el subrayado caía al fondo de la fila. "© 2026" y la firma ganan aire respecto del TATO gigante (`mt-20 md:mt-28`).
 6. **Trabajos en mobile.** Card vertical 390:844 de ~80% del alto (`min(80vw, 80svh·390/844)`) con capturas de la versión celu de cada demo (`m1..m5`, sacadas con `scripts/capture-projects.js` en 390×844; `<picture media>` elige vertical u horizontal). Nombre, rubro y descripción superpuestos abajo de la card sobre un degradé, en la misma celda de grilla que el escenario; los toques pasan al anillo. Inclinación 6° en mobile (con 12° la card alta se deformaba). Desktop igual que antes.
-7. **Snap híbrido.** Solo donde hay Lenis (desktop sin reduced motion): mobile sigue con scroll nativo como pide el spec, y con reduced motion no hay snap. A los 150 ms de soltar, si el scroll quedó a menos de 25% de pantalla de un inicio de sección (o del final de la página), encaja con `lenis.scrollTo` 0.9 s expo.out. Más lejos el scroll es libre. No actúa dentro de los pines con recorrido (Trabajos tiene su propio snap, Proceso scrubbea). Propuesta encaja en su contenido, debajo del degradé (`data-snap-at`). Para que no quede aire al encajar, todas las secciones arrancan con `header + 2rem` arriba y `pb-24 md:pb-32` abajo (antes había hasta 160 px por lado).
+7. **Snap híbrido** (reemplazado en la auditoría, bloque P0). Solo donde hay Lenis (desktop sin reduced motion): mobile sigue con scroll nativo como pide el spec, y con reduced motion no hay snap. A los 150 ms de soltar, si el scroll quedó a menos de 25% de pantalla de un inicio de sección (o del final de la página), encaja con `lenis.scrollTo` 0.9 s expo.out. Más lejos el scroll es libre. No actúa dentro de los pines con recorrido (Trabajos tiene su propio snap, Proceso scrubbea). Propuesta encaja en su contenido, debajo del degradé (`data-snap-at`). Para que no quede aire al encajar, todas las secciones arrancan con `header + 2rem` arriba y `pb-24 md:pb-32` abajo (antes había hasta 160 px por lado).
 8. **Scrollbar propia.** Línea de 1 px con una marca por sección (la activa más larga), thumb de 2 px y el número de sección al lado mientras scrolleás o con hover. El color es el `--ink` del tema que tiene debajo el thumb (crema sobre negro, negro sobre naranja). Arrastrable; un click en la línea lleva hasta ahí. La nativa se esconde solo con `@media (scripting: enabled) and (min-width: 768px) and (hover: hover) and (pointer: fine)`: sin JS, en mobile o con pantalla táctil queda la nativa, y como se decide en CSS no hay salto de layout al hidratar. Va en el margen derecho, sin tapar contenido. `aria-hidden`: rueda y teclado scrollean igual.
 9. **Tildes.** "ajustándome", "donde más", "recién", "página" (Proceso y CTA), "¿Necesitás" y "Gráfico".
+
+## 2026-12-11 · Auditoría, bloque P0
+
+Referencias por número a los hallazgos de `docs/auditoria.md`.
+
+1. **Snap direccional (pregunta 1, opción C).**
+   - **Desktop:** reemplaza al de la ronda 2 un solo ScrollTrigger global (`lenis.tsx`) con `snap` `directional` + `inertia`. Cada sección es un tramo `[inicio, final]`. Adentro de una sección más alta que la pantalla, o de un pin con recorrido, el scroll es libre. En el hueco entre el final de una y el inicio de la siguiente encaja hacia donde se iba, así que nunca deshace un movimiento.
+   - **Pin de Trabajos:** frena en cada proyecto con el mismo snap global (`data-snap-steps`). El snap propio del pin peleaba con la inercia de Lenis.
+   - **Inercia de Lenis:** al arrancar el snap se corta en el lugar (`onStart`). Si no, Lenis pisaba la animación, el sentido se leía al revés y volvía para atrás: era la causa de fondo de los rebotes.
+   - **Mobile:** `scroll-snap-type: y proximity` nativo, con `scroll-snap-align: start` en cada sección. Propuesta encaja en su contenido (`[data-snap-at]` + `scroll-margin-top`). Con reduced motion no hay snap.
+   - **Medido a 1440×900 en dev, sin rebotes:** una rueda desde el hero encaja en Propuesta; flechas, PgDn y flicks de trackpad encajan hacia adelante; adentro de Propuesta, Qué incluye y Sobre mí el scroll queda libre.
+2. **Destino único (#5, #6, #8).** `sectionStart()` (`sections.ts`) es el encaje de una sección. El snap, el nav, el logo, la flecha del hero, "Volver arriba", el menú mobile y las marcas de la scrollbar usan esa misma función, a través de `goTo()`. Se sacó `anchors: true` de Lenis: el nav hacia arriba caía al final de los pines. Si se llega bajando y ya se pasó el hero, el header está escondido: se le suma su alto para que no quede aire arriba. Pines y secciones de pantalla completa encajan en su borde.
+3. **Hero escondido después de su pin.** Con `pinSpacing: false` el titular quedaba debajo de Propuesta y se transparentaba por el final del degradé. Pasado el pin se esconde (`autoAlpha 0`) y vuelve al subir.
+4. **Flotante de WhatsApp (pregunta 2, opción A).** Se esconde mientras cualquier parte de Trabajos está en pantalla: tapaba "Siguiente".
+5. **Tildes (#18, #21).** `text-hero` pasa a 0.95. Los títulos con máscara entran desde `yPercent 140` (antes 110): con 110 las tildes asomaban dentro de la máscara antes de la entrada.
+6. **WhatsApp (pregunta 7).** El número sigue siendo placeholder con TODO en `site.ts`; lo carga el usuario.

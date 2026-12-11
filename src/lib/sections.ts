@@ -46,7 +46,32 @@ export const mainSections = () => [
 // Scroll en el que arranca una sección. Si está pineada, manda su .pin-spacer: está en el flujo,
 // mientras que la sección pineada está fija y su caja no dice dónde empieza.
 export function sectionTop(section: HTMLElement) {
-  const parent = section.parentElement;
-  const box = parent?.classList.contains("pin-spacer") ? parent : section;
-  return box.getBoundingClientRect().top + window.scrollY;
+  return boxOf(section).getBoundingClientRect().top + window.scrollY;
 }
+
+const boxOf = (section: HTMLElement) => {
+  const parent = section.parentElement;
+  return parent?.classList.contains("pin-spacer") ? parent : section;
+};
+
+const AIR = 32; // 2rem: lo que queda entre el header y el contenido (pt de las secciones)
+
+// Scroll en el que una sección queda encajada (snap, nav, menú, scrollbar). `down`: se llega bajando;
+// pasado el hero el header se esconde y el lugar que le reservan las secciones sobra (auditoría #5/#6).
+// Las de pantalla completa (hero, CTA) y las pineadas encajan en su borde: están armadas para eso.
+export function sectionStart(section: HTMLElement, down: boolean) {
+  const box = boxOf(section);
+  const top = sectionTop(section);
+  if (box !== section || section.offsetHeight <= innerHeight + 1) return top;
+  const header =
+    document.querySelector<HTMLElement>("body > header")?.offsetHeight ?? 0;
+  const hero = document.getElementById("inicio")?.offsetHeight ?? 0;
+  // [data-snap-at]: encaja en ese contenido y no en el borde (el degradé de Propuesta).
+  const at = section.querySelector<HTMLElement>("[data-snap-at]");
+  const y = at ? sectionTop(at) - AIR - header : top;
+  return down && y + header > hero ? y + header : y;
+}
+
+// Final de una sección: su borde de abajo contra el de la pantalla (o el final del recorrido del pin).
+export const sectionEnd = (section: HTMLElement) =>
+  sectionTop(section) + boxOf(section).offsetHeight - innerHeight;

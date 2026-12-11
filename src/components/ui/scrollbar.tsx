@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
-import { scroller } from "@/lib/lenis";
+import { goTo, scroller } from "@/lib/lenis";
 import { mainSections, sectionTop, watchSections } from "@/lib/sections";
 
 // Misma query que el @custom-variant scrollbar-custom de globals.css (ahí se esconde la nativa).
@@ -105,6 +105,11 @@ export function Scrollbar() {
           scroller.hold = true;
           rail.setPointerCapture(e.pointerId);
         } else {
+          // Click sobre una marca: a esa sección, con el mismo destino que el nav. Si no, hasta ahí.
+          const near = marks.findIndex(
+            (m) => Math.abs(m.getBoundingClientRect().top - e.clientY) < 8,
+          );
+          if (near >= 0) return goTo(sections[near]);
           grab = t.height / 2;
           go(to(e.clientY), false);
           grab = -1;
