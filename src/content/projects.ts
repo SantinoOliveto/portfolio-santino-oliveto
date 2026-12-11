@@ -41,7 +41,7 @@ export const PROJECTS: Project[] = [
     sector: "Bar con música en vivo",
     // TODO: descripción final (texto cuerpo, máx. 2 líneas).
     description:
-      "Landing page para Whiskey Bar. Incluye agenda de bandas, carta y galería.",
+      "Landing page para Whiskey Bar. Incluye agenda de bandas, carta y galería. Además de un modelo 3D interactivo del lugar.",
     // TODO: estado final (texto libre, se ve al lado del rubro).
     status: "Demo",
     url: "https://demo-bar-bandas.santinooliveto1.workers.dev/",

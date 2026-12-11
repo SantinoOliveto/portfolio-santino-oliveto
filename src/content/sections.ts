@@ -3,11 +3,11 @@
 export const PROPOSAL = {
   title: "bueno, bonito y barato",
   manifesto:
-    "Tu negocio ya tiene clientela y un Instagram que manejás vos. Lo que le falta es una página a la altura. La diseño y la programo a medida, con animaciones de estudio grande y un precio que un emprendimiento puede pagar.",
+    "Tu negocio ya tiene clientela y un Instagram que manejás vos. Lo que le falta es una página a la altura. La diseño y la programo a medida a nivel de las landings más profesionales del mercado y de las grandes marcas, a un precio accesible que un emprendimiento puede pagar.",
   pillars: [
     {
       name: "Calidad",
-      text: "Diseño y animaciones de estudio grande y a medida, hechos para tu marca.",
+      text: "Diseño y animaciones de gama alta y a medida, hechos para tu marca.",
     },
     {
       name: "Precio accesible",
@@ -18,7 +18,7 @@ export const PROPOSAL = {
 };
 
 export const INCLUDES = {
-  title: "Qué trae tu página",
+  title: "Me encargo de...",
   rows: [
     {
       name: "Diseño a medida",
@@ -40,11 +40,11 @@ export const INCLUDES = {
       text: "Los plazos los arreglamos según lo que necesite tu negocio.",
     },
   ],
-  closing: "El precio lo charlamos por WhatsApp.",
+  closing: "¿Tenés una idea y querés saber el presupuesto?",
 };
 
 export const PROCESS = {
-  title: "Así trabajamos",
+  title: "Así trabajo",
   steps: [
     {
       name: "Hablamos",
